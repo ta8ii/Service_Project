@@ -1,0 +1,396 @@
+/* The design of all 4 events pages.
+   The idea: everything looks like a paper event ticket, with a tear-off part.
+   To change the look of every page, change the 6 colors in ".page". */
+
+/* Two fonts from the same family (free, SIL Open Font License) */
+@font-face {
+  font-family: "Sofia Sans";
+  src: url("./fonts/sofia-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 1 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sofia Sans Extra Condensed";
+  src: url("./fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 1 1000;
+  font-display: swap;
+}
+
+/* ---------- Page ---------- */
+
+.page {
+  --ink: #20215c; /* dark blue: text and the top band */
+  --ticket: #ffcb45; /* yellow: tickets */
+  --background: #e9ebf7; /* light blue behind everything */
+  --paper: #ffffff;
+  --green: #17694e; /* checked in */
+  --red: #a3211b; /* errors */
+
+  min-height: 100vh;
+  padding-bottom: 5rem;
+  background: var(--background);
+  color: var(--ink);
+  font-family: "Sofia Sans", sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+/* Keeps the content in the middle, with space at the sides */
+.container {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* The dark band at the top. The first ticket overlaps its lower edge. */
+.band {
+  padding: 3.5rem 0 7rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+.band + .container {
+  margin-top: -4rem;
+}
+
+.title {
+  font-family: "Sofia Sans Extra Condensed", sans-serif;
+  font-size: clamp(3.25rem, 10vw, 6rem);
+  font-weight: 800;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+.intro {
+  max-width: 34rem;
+  margin-top: 1rem;
+  font-size: 1.25rem;
+}
+.heading {
+  margin-top: 3.5rem;
+  font-family: "Sofia Sans Extra Condensed", sans-serif;
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* ---------- Ticket ---------- */
+
+.tickets {
+  display: grid;
+  gap: 1.25rem;
+}
+.ticket {
+  display: flex;
+  background: var(--ticket);
+  border-radius: 0.5rem;
+}
+.ticketMain {
+  flex: 1;
+  min-width: 0; /* lets long titles wrap */
+  padding: 1.75rem 2rem;
+}
+/* The tear-off part, with a dashed line */
+.stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 0 0 13rem;
+  padding: 1.5rem;
+  border-left: 3px dashed var(--ink);
+  text-align: center;
+}
+/* The two half circles cut out of the ticket, at the ends of the dashed line */
+.stub::before,
+.stub::after {
+  content: "";
+  position: absolute;
+  left: -0.875rem;
+  width: 1.625rem;
+  height: 0.8125rem;
+  background: var(--cut, var(--background));
+}
+.stub::before {
+  top: 0;
+  border-radius: 0 0 1rem 1rem;
+}
+.stub::after {
+  bottom: 0;
+  border-radius: 1rem 1rem 0 0;
+}
+/* Tickets that overlap the dark band: the top cut must be dark */
+.onBand .stub::before {
+  background: var(--ink);
+}
+
+.ticketTitle {
+  font-family: "Sofia Sans Extra Condensed", sans-serif;
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+.ticketText {
+  margin-top: 0.5rem;
+}
+.day {
+  font-family: "Sofia Sans Extra Condensed", sans-serif;
+  font-size: 4.5rem;
+  font-weight: 800;
+  line-height: 0.85;
+}
+.month {
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+.code {
+  font-family: "Sofia Sans Extra Condensed", sans-serif;
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* A whole ticket that is a link */
+a.ticket:hover .ticketTitle {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+/* A used ticket: the tear-off part is torn away a little */
+.used {
+  background: none;
+}
+.used .ticketMain,
+.used .stub {
+  background: var(--paper);
+  border-radius: 0.5rem;
+}
+.used .stub {
+  margin-left: 0.5rem;
+  border-left: 0;
+  transform: rotate(3deg);
+}
+.used .stub::before,
+.used .stub::after {
+  display: none;
+}
+.checkedIn {
+  color: var(--green);
+  font-weight: 700;
+}
+
+/* ---------- Steps (about page) ---------- */
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+}
+.stepNumber {
+  font-family: "Sofia Sans Extra Condensed", sans-serif;
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ---------- Buses (event page) ---------- */
+
+.bus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  padding: 1rem 0;
+  border-bottom: 2px solid var(--ink);
+}
+.busTime {
+  font-family: "Sofia Sans Extra Condensed", sans-serif;
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* ---------- Live page ---------- */
+
+.board {
+  padding: 2rem;
+  background: var(--paper);
+  border-radius: 0.5rem;
+}
+.boardTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+}
+.bigNumber {
+  font-family: "Sofia Sans Extra Condensed", sans-serif;
+  font-size: clamp(6rem, 20vw, 10rem);
+  font-weight: 800;
+  line-height: 0.8;
+}
+.numbers {
+  display: flex;
+  gap: 3rem;
+}
+.number {
+  font-family: "Sofia Sans Extra Condensed", sans-serif;
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+}
+/* One small ticket for each real ticket */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(2.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 2rem 0 1.25rem;
+}
+.mini {
+  height: 3.5rem;
+  background: var(--ticket);
+  border: 2px solid var(--ticket);
+  border-radius: 0.25rem;
+  transition:
+    background-color 0.5s,
+    transform 0.5s;
+}
+/* A sold one: only the empty outline is left */
+.sold {
+  background: transparent;
+  border: 2px dashed #8587b5;
+  transform: rotate(-4deg) scale(0.88);
+}
+
+/* ---------- Buttons, links and messages ---------- */
+
+.button {
+  display: inline-block;
+  margin-top: 1.5rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 0.5rem;
+  color: var(--paper);
+  font-weight: 700;
+  cursor: pointer;
+}
+.button:hover {
+  background: #33358a;
+}
+.button:disabled {
+  background: #d3d5e8;
+  border-color: #d3d5e8;
+  color: #4a4b78;
+  cursor: not-allowed;
+}
+/* A light button, for the dark band */
+.buttonLight {
+  composes: button;
+  background: transparent;
+  border-color: var(--paper);
+}
+.link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.message {
+  min-height: 1.5em;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+.error {
+  color: var(--red);
+  font-weight: 600;
+}
+.empty {
+  padding: 2rem;
+  background: var(--paper);
+  border-radius: 0.5rem;
+}
+
+/* The ticket that appears after pressing "Get ticket" */
+.newTicket {
+  --cut: var(--paper); /* it lies on the white board */
+  composes: ticket;
+  margin-top: 1.5rem;
+  animation: print 0.6s ease-out;
+}
+@keyframes print {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* A clear outline for people who use the keyboard */
+.page a:focus-visible,
+.page button:focus-visible {
+  outline: 3px solid #5b5fe0;
+  outline-offset: 3px;
+}
+.band a:focus-visible {
+  outline-color: var(--ticket);
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 40rem) {
+  .ticket {
+    flex-direction: column;
+  }
+  .ticketMain {
+    padding: 1.5rem;
+  }
+  .stub {
+    flex-basis: auto;
+    border-top: 3px dashed var(--ink);
+    border-left: 0;
+  }
+  /* The cuts move to the left and right sides */
+  .stub::before,
+  .stub::after,
+  .onBand .stub::before {
+    top: -0.875rem;
+    bottom: auto;
+    width: 0.8125rem;
+    height: 1.625rem;
+    background: var(--cut, var(--background));
+  }
+  .stub::before {
+    left: 0;
+    border-radius: 0 1rem 1rem 0;
+  }
+  .stub::after {
+    right: 0;
+    left: auto;
+    border-radius: 1rem 0 0 1rem;
+  }
+  .used .stub {
+    margin: 0.5rem 0 0;
+    border-top: 0;
+    transform: rotate(1.5deg);
+  }
+  .steps {
+    grid-template-columns: 1fr 1fr;
+  }
+  .board {
+    padding: 1.5rem;
+  }
+}
+
+/* Some people turn animations off in their system */
+@media (prefers-reduced-motion: reduce) {
+  .newTicket {
+    animation: none;
+  }
+  .mini {
+    transition: none;
+  }
+}
