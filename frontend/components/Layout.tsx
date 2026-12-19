@@ -10,6 +10,8 @@ const LINKS = [
   { href: "/cafeteria/about", label: "Cafeteria" },
   { href: "/cafeteria/checkout", label: "Order food" },
   { href: "/cafeteria/orders", label: "My orders" },
+  { href: "/courses/about", label: "Courses" },
+  { href: "/courses/my", label: "My courses" },
   { href: "/events/about", label: "Events" },
   { href: "/events/my-tickets", label: "My tickets" },
 ];
@@ -46,6 +48,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   const isActive = (href: string) =>
     router.pathname === href ||
     (href === "/cafeteria/about" && router.pathname.startsWith("/cafeteria/menu")) ||
+    (href === "/courses/about" && (router.pathname === "/courses/[id]" || router.pathname.startsWith("/courses/live"))) ||
     (href === "/events/about" && (router.pathname === "/events/[id]" || router.pathname.startsWith("/events/live")));
 
   return (
