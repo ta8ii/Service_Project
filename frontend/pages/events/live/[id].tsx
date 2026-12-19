@@ -3,9 +3,17 @@
 //
 // REAL-TIME METHOD: HTTP short polling
 // Every 5 seconds the browser asks the server: "what are the numbers now?"
+import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
+import {
+  AlertIcon,
+  ArrowLeftIcon,
+  CheckCircleIcon,
+  TicketIcon,
+  UsersIcon,
+} from "@/components/Icons";
 import { apiFetch } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 import styles from "../events.module.css";
@@ -33,6 +41,7 @@ export default function LiveEventPage() {
   const [lastUpdated, setLastUpdated] = useState("");
   const [connectionError, setConnectionError] = useState("");
   const [message, setMessage] = useState("");
+  const [needsLogin, setNeedsLogin] = useState(false);
   const [ticketCode, setTicketCode] = useState("");
   const [buying, setBuying] = useState(false);
 
@@ -74,10 +83,12 @@ export default function LiveEventPage() {
 
   async function getTicket() {
     if (!getToken()) {
+      setNeedsLogin(true);
       setMessage("Please log in first.");
       return;
     }
     setBuying(true);
+    setNeedsLogin(false);
     setMessage("");
     try {
       const ticket = await apiFetch("/api/tickets", {
@@ -94,102 +105,139 @@ export default function LiveEventPage() {
   }
 
   const soldOut = stats?.ticketsLeft === 0;
-
-  // The small tickets on the page. A big event would need too many,
-  // so we draw 50 at most and keep the same proportion.
-  const total = stats?.totalTickets ?? 0;
-  const miniCount = Math.min(total, 50);
-  const miniLeft = stats ? Math.ceil((stats.ticketsLeft / total) * miniCount) : 0;
+  // How full the event is, from 0 to 100
+  const soldPercent = stats && stats.totalTickets > 0 ? Math.round((stats.sold / stats.totalTickets) * 100) : 0;
 
   return (
-    <main className={styles.page}>
-      <header className={styles.band}>
-        <div className={styles.container}>
-          <h1 className={styles.title}>{title || "Live tickets"}</h1>
+    <div className={`container ${styles.page}`}>
+      <Head>
+        <title>{`Live tickets${title ? ` · ${title}` : ""} · Campus Hub`}</title>
+      </Head>
+
+      {id && (
+        <Link href={`/events/${id}`} className={styles.backLink}>
+          <ArrowLeftIcon size={16} /> Event details
+        </Link>
+      )}
+
+      <div className={styles.pageHeader}>
+        <div>
+          <span className={styles.eyebrow}>
+            <span className={`${styles.liveDot} ${connectionError ? styles.liveDotOff : ""}`} />
+            Live tickets
+          </span>
+          <h1 className={styles.pageTitle}>{title || "Live tickets"}</h1>
+          <p className={styles.pageSubtitle}>The numbers update by themselves every 5 seconds.</p>
         </div>
-      </header>
+      </div>
 
-      <div className={styles.container}>
-        <section className={styles.board}>
-          {!stats && !connectionError && <p>Loading the numbers...</p>}
+      {connectionError && (
+        <div className="alert alert-error" role="alert" style={{ marginBottom: 16 }}>
+          <AlertIcon size={18} />
+          <span>{connectionError}. Trying again every 5 seconds.</span>
+        </div>
+      )}
 
-          {stats && (
-            <>
-              <div className={styles.boardTop}>
-                <div>
-                  <p className={styles.bigNumber} data-testid="tickets-left">
-                    {stats.ticketsLeft}
-                  </p>
-                  <p className={styles.ticketText}>
-                    tickets left of {stats.totalTickets}
-                  </p>
-                </div>
-                <div className={styles.numbers}>
-                  <div>
-                    <p className={styles.number} data-testid="sold">
-                      {stats.sold}
-                    </p>
-                    <p>sold</p>
-                  </div>
-                  <div>
-                    <p className={styles.number} data-testid="attended">
-                      {stats.attendedCount}
-                    </p>
-                    <p>attended</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* One small ticket for each ticket. The sold ones are empty.
-                  aria-hidden: screen readers already read the numbers above. */}
-              <div className={styles.strip} aria-hidden="true">
-                {Array.from({ length: miniCount }, (_, index) => (
-                  <span
-                    key={index}
-                    className={`${styles.mini} ${index >= miniLeft ? styles.sold : ""}`}
-                  />
-                ))}
-              </div>
-              <p>Last updated {lastUpdated}</p>
-            </>
+      <section className={styles.stats} aria-label="Ticket numbers" aria-busy={!stats}>
+        <div className={`card ${styles.stat}`}>
+          <span className={styles.statLabel}>
+            <TicketIcon size={16} /> Tickets left
+          </span>
+          {stats ? (
+            <div className={styles.statValue}>
+              <span data-testid="tickets-left">{stats.ticketsLeft}</span>
+              <small>of {stats.totalTickets}</small>
+            </div>
+          ) : (
+            <div className={`skeleton ${styles.statSkeleton}`} />
           )}
-
-          {connectionError && (
-            <p className={styles.error}>
-              {connectionError}. Trying again every 5 seconds.
-            </p>
+        </div>
+        <div className={`card ${styles.stat}`}>
+          <span className={styles.statLabel}>
+            <CheckCircleIcon size={16} /> Sold
+          </span>
+          {stats ? (
+            <div className={styles.statValue} data-testid="sold">
+              {stats.sold}
+            </div>
+          ) : (
+            <div className={`skeleton ${styles.statSkeleton}`} />
           )}
+        </div>
+        <div className={`card ${styles.stat}`}>
+          <span className={styles.statLabel}>
+            <UsersIcon size={16} /> Attended
+          </span>
+          {stats ? (
+            <div className={styles.statValue} data-testid="attended">
+              {stats.attendedCount}
+            </div>
+          ) : (
+            <div className={`skeleton ${styles.statSkeleton}`} />
+          )}
+        </div>
+      </section>
 
+      <section className={`card ${styles.board}`}>
+        <div>
+          <div className={styles.meterHead}>
+            <span>How full the event is</span>
+            <strong>{soldPercent}%</strong>
+          </div>
+          {/* aria-hidden: screen readers already read the numbers above */}
+          <div className={styles.meter} aria-hidden="true">
+            <div className={styles.meterFill} style={{ width: `${soldPercent}%` }} />
+          </div>
+        </div>
+
+        <div className={styles.boardFoot}>
+          <span className={styles.updated}>
+            {lastUpdated ? `Last updated ${lastUpdated}` : "Loading the numbers..."}
+          </span>
           <button
             onClick={getTicket}
-            disabled={!stats || soldOut || buying}
-            className={styles.button}
+            disabled={!stats || soldOut || buying || Boolean(ticketCode)}
+            className="btn btn-primary btn-lg"
           >
-            {soldOut ? "Sold out" : buying ? "Getting your ticket..." : "Get ticket"}
+            {buying && <span className="spinner" />}
+            {soldOut ? "Sold out" : buying ? "Getting your ticket..." : ticketCode ? "You have a ticket" : "Get ticket"}
           </button>
+        </div>
 
-          <div role="status">
-            {message && <p className={styles.message}>{message}</p>}
-            {ticketCode && (
-              <div className={styles.newTicket}>
-                <div className={styles.ticketMain}>
-                  <p className={styles.ticketTitle}>You have a ticket</p>
-                  <p className={styles.ticketText}>
-                    It is saved in{" "}
-                    <Link href="/events/my-tickets" className={styles.link}>
-                      My tickets
-                    </Link>
-                    .
-                  </p>
-                </div>
-                <div className={styles.stub}>
-                  <p className={styles.code}>{ticketCode}</p>
-                </div>
+        <div role="status">
+          {message && (
+            <div className="alert alert-error">
+              <AlertIcon size={18} />
+              <span>
+                {message}{" "}
+                {needsLogin && (
+                  <Link href={`/login?next=/events/live/${id}`} className={styles.link}>
+                    Log in
+                  </Link>
+                )}
+              </span>
+            </div>
+          )}
+          {ticketCode && (
+            <div className="alert alert-success">
+              <CheckCircleIcon size={18} />
+              <div className={styles.alertBody}>
+                <strong>You have a ticket. Your code:</strong>
+                <span>
+                  <span className={styles.code}>{ticketCode}</span>
+                </span>
+                <span>
+                  It is saved in{" "}
+                  <Link href="/events/my-tickets" className={styles.link}>
+                    My tickets
+                  </Link>
+                  .
+                </span>
               </div>
-            )}
-          </div>
-        </section>
-      </div>
-    </main>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
   );
 }

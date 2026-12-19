@@ -3,7 +3,19 @@
 // in the background when it is older than 60 seconds. Good for event details,
 // because they change sometimes, but not every second.
 import type { GetStaticPaths, GetStaticProps } from "next";
+import Head from "next/head";
 import Link from "next/link";
+import DateTile, { datePart } from "@/components/DateTile";
+import {
+  AlertIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  BusIcon,
+  CalendarIcon,
+  ClockIcon,
+  MapPinIcon,
+  TicketIcon,
+} from "@/components/Icons";
 import { serverFetch } from "@/lib/api";
 import styles from "./events.module.css";
 
@@ -58,95 +70,114 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   return { props: { event, trips }, revalidate: 60 };
 };
 
-// Writes one part of a date, for example only the day.
-// A fixed time zone, so the server and the browser print the same text.
-function datePart(date: string, options: Intl.DateTimeFormatOptions) {
-  return new Date(date).toLocaleString("en-GB", {
-    ...options,
-    timeZone: "Africa/Cairo",
-  });
-}
-
 export default function EventPage({ event, trips }: Props) {
   if (!event) {
     return (
-      <main className={styles.page}>
-        <header className={styles.band}>
-          <div className={styles.container}>
-            <h1 className={styles.title}>We could not load this event</h1>
-          </div>
-        </header>
-        <div className={styles.container}>
-          <p className={styles.empty}>
-            Check the link, or refresh the page in a few seconds. You can also{" "}
-            <Link href="/events/about" className={styles.link}>
-              see all events
-            </Link>
-            .
-          </p>
+      <div className={`container ${styles.page}`}>
+        <Head>
+          <title>Event not found · Campus Hub</title>
+        </Head>
+        <div className="card empty">
+          <span className="empty-icon">
+            <AlertIcon size={26} />
+          </span>
+          <h2>We could not load this event.</h2>
+          <p>Check the link, or refresh the page in a few seconds.</p>
+          <Link href="/events/about" className="btn btn-primary">
+            See all events
+          </Link>
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className={styles.page}>
-      <header className={styles.band}>
-        <div className={styles.container}>
-          <h1 className={styles.title}>{event.title}</h1>
-        </div>
-      </header>
+    <div className={`container ${styles.page}`}>
+      <Head>
+        <title>{`${event.title} · Campus Hub`}</title>
+      </Head>
 
-      <div className={styles.container}>
-        <section className={`${styles.ticket} ${styles.onBand}`}>
-          <div className={styles.ticketMain}>
-            <h2 className={styles.ticketTitle}>{event.location}</h2>
-            {event.description && (
-              <p className={styles.ticketText}>{event.description}</p>
-            )}
-            <Link href={`/events/live/${event._id}`} className={styles.button}>
-              Live tickets
-            </Link>
+      <Link href="/events/about" className={styles.backLink}>
+        <ArrowLeftIcon size={16} /> All events
+      </Link>
+
+      <div className={`${styles.detail} fade-in`}>
+        <section className={`card ${styles.detailMain}`}>
+          <div className={styles.detailHead}>
+            <DateTile date={event.date} large />
+            <div>
+              <span className={styles.eyebrow}>
+                <CalendarIcon size={16} /> Campus event
+              </span>
+              <h1 className={styles.detailTitle}>{event.title}</h1>
+            </div>
           </div>
-          <div className={styles.stub}>
-            <p className={styles.day}>{datePart(event.date, { day: "numeric" })}</p>
-            <p className={styles.month}>
-              {datePart(event.date, { month: "long", year: "numeric" })}
-            </p>
-            <p>
-              {datePart(event.date, {
-                weekday: "long",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </p>
+
+          {event.description && <p className={styles.description}>{event.description}</p>}
+
+          <ul className={styles.facts}>
+            <li>
+              <CalendarIcon size={18} />
+              <span>Date</span>
+              <strong>{datePart(event.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</strong>
+            </li>
+            <li>
+              <ClockIcon size={18} />
+              <span>Time</span>
+              <strong>{datePart(event.date, { hour: "2-digit", minute: "2-digit" })} (Cairo time)</strong>
+            </li>
+            <li>
+              <MapPinIcon size={18} />
+              <span>Place</span>
+              <strong>{event.location}</strong>
+            </li>
+          </ul>
+
+          <div className={styles.actions}>
+            <Link href={`/events/live/${event._id}`} className="btn btn-primary btn-lg">
+              <TicketIcon size={18} /> Live tickets <ArrowRightIcon size={18} />
+            </Link>
+            <Link href="/events/my-tickets" className="btn btn-secondary btn-lg">
+              My tickets
+            </Link>
           </div>
         </section>
 
-        <h2 className={styles.heading}>Buses to this event</h2>
-        {trips === null && <p>Bus information is not available right now.</p>}
-        {trips?.length === 0 && <p>No buses yet.</p>}
-        <ul>
-          {trips?.map((trip) => (
-            <li key={trip._id} className={styles.bus}>
-              <span className={styles.busTime}>
-                {datePart(trip.departureTime, {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </span>
-              <span>{trip.routeName ?? "Bus"}</span>
-              <span>
-                {datePart(trip.departureTime, {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                })}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <aside className={`card ${styles.side}`}>
+          <div className={styles.cardHead}>
+            <span className={styles.iconTile}>
+              <BusIcon />
+            </span>
+            <div>
+              <h2>Buses to this event</h2>
+              <p>From the campus transport service</p>
+            </div>
+          </div>
+
+          {trips === null && (
+            <div className="alert alert-info" style={{ marginTop: 12 }}>
+              <AlertIcon size={18} />
+              <span>Bus information is not available right now.</span>
+            </div>
+          )}
+          {trips?.length === 0 && <p className={styles.sideNote}>No buses yet.</p>}
+          {trips && trips.length > 0 && (
+            <ul className={styles.busList}>
+              {trips.map((trip) => (
+                <li key={trip._id}>
+                  <span className={styles.busTime}>
+                    {datePart(trip.departureTime, { hour: "2-digit", minute: "2-digit" })}
+                  </span>
+                  <span className={styles.busInfo}>
+                    <span>{trip.routeName ?? "Bus"}</span>
+                    <span>{datePart(trip.departureTime, { weekday: "long", day: "numeric", month: "long" })}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </aside>
       </div>
-    </main>
+    </div>
   );
 }

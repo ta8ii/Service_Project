@@ -34,7 +34,9 @@ export default function LoginPage() {
         return;
       }
       saveToken(data.token);
-      router.push("/cafeteria/checkout");
+      // Go back to the page that sent us here (for example "My tickets"), if any
+      const next = router.query.next;
+      router.push(typeof next === "string" && next.startsWith("/") ? next : "/cafeteria/checkout");
     } catch {
       setMessage("Could not reach the server. Please try again.");
     } finally {
@@ -45,7 +47,7 @@ export default function LoginPage() {
   return (
     <div className={styles.auth}>
       <Head>
-        <title>Log in · CampusCafé</title>
+        <title>Log in · Campus Hub</title>
       </Head>
 
       <section className={`card ${styles.authCard} fade-in`}>
@@ -54,7 +56,7 @@ export default function LoginPage() {
             <LogoIcon size={24} />
           </span>
           <h1>Welcome back</h1>
-          <p>Log in to order food and see your orders.</p>
+          <p>Log in to order food, get event tickets and see your orders.</p>
           <span className="badge badge-warning">
             <ShieldIcon size={14} /> Test login · local only
           </span>

@@ -10,6 +10,8 @@ const LINKS = [
   { href: "/cafeteria/about", label: "Cafeteria" },
   { href: "/cafeteria/checkout", label: "Order food" },
   { href: "/cafeteria/orders", label: "My orders" },
+  { href: "/events/about", label: "Events" },
+  { href: "/events/my-tickets", label: "My tickets" },
 ];
 
 type User = { name: string; email: string; role: string };
@@ -40,8 +42,11 @@ export default function Layout({ children }: { children: ReactNode }) {
     router.push("/cafeteria/about");
   }
 
+  // The detail pages light up the link of their section
   const isActive = (href: string) =>
-    router.pathname === href || (href === "/cafeteria/about" && router.pathname.startsWith("/cafeteria/menu"));
+    router.pathname === href ||
+    (href === "/cafeteria/about" && router.pathname.startsWith("/cafeteria/menu")) ||
+    (href === "/events/about" && (router.pathname === "/events/[id]" || router.pathname.startsWith("/events/live")));
 
   return (
     <div className={styles.shell}>
@@ -52,7 +57,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               <LogoIcon size={18} />
             </span>
             <span>
-              Campus<span className={styles.brandMuted}>Café</span>
+              Campus<span className={styles.brandMuted}>Hub</span>
             </span>
           </Link>
 
@@ -125,9 +130,9 @@ export default function Layout({ children }: { children: ReactNode }) {
       <footer className={styles.footer}>
         <div className={`container ${styles.footerInner}`}>
           <span className={styles.brandSmall}>
-            <LogoIcon size={16} /> CampusCafé
+            <LogoIcon size={16} /> Campus Hub
           </span>
-          <span>Order ahead, pay online, skip the line.</span>
+          <span>Food, events and tickets in one place.</span>
           <span className={styles.footerMuted}>© {new Date().getFullYear()} Campus services</span>
         </div>
       </footer>

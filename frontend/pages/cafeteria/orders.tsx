@@ -54,7 +54,7 @@ export default function MyOrdersPage({ orders, error }: Props) {
   return (
     <div className={`container ${styles.page}`}>
       <Head>
-        <title>My orders · CampusCafé</title>
+        <title>My orders · Campus Hub</title>
       </Head>
 
       <div className={styles.pageHeader}>

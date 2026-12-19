@@ -146,7 +146,7 @@ export default function CheckoutPage() {
   return (
     <div className={`container ${styles.page}`}>
       <Head>
-        <title>Order food · CampusCafé</title>
+        <title>Order food · Campus Hub</title>
       </Head>
 
       <div className={styles.pageHeader}>

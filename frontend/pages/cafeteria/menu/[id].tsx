@@ -47,7 +47,7 @@ export default function MenuItemPage({ item }: Props) {
   return (
     <div className={`container ${styles.page}`}>
       <Head>
-        <title>{`${item ? item.name : "Item not found"} · CampusCafé`}</title>
+        <title>{`${item ? item.name : "Item not found"} · Campus Hub`}</title>
       </Head>
 
       <Link href="/cafeteria/checkout" className={styles.backLink}>

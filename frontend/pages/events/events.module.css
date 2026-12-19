@@ -1,396 +1,632 @@
-/* The design of all 4 events pages.
-   The idea: everything looks like a paper event ticket, with a tear-off part.
-   To change the look of every page, change the 6 colors in ".page". */
-
-/* Two fonts from the same family (free, SIL Open Font License) */
-@font-face {
-  font-family: "Sofia Sans";
-  src: url("./fonts/sofia-sans-latin-wght-normal.woff2") format("woff2");
-  font-weight: 1 1000;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Sofia Sans Extra Condensed";
-  src: url("./fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2")
-    format("woff2");
-  font-weight: 1 1000;
-  font-display: swap;
-}
-
-/* ---------- Page ---------- */
+/* Page layouts for the events pages.
+   Colors, buttons, cards, badges and alerts come from styles/globals.css,
+   so the events pages look like the cafeteria pages. */
 
 .page {
-  --ink: #20215c; /* dark blue: text and the top band */
-  --ticket: #ffcb45; /* yellow: tickets */
-  --background: #e9ebf7; /* light blue behind everything */
-  --paper: #ffffff;
-  --green: #17694e; /* checked in */
-  --red: #a3211b; /* errors */
-
-  min-height: 100vh;
-  padding-bottom: 5rem;
-  background: var(--background);
-  color: var(--ink);
-  font-family: "Sofia Sans", sans-serif;
-  font-size: 1.125rem;
-  line-height: 1.5;
+  padding-top: 40px;
 }
 
-/* Keeps the content in the middle, with space at the sides */
-.container {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 0 1.5rem;
+@media (max-width: 640px) {
+  .page {
+    padding-top: 24px;
+  }
 }
 
-/* The dark band at the top. The first ticket overlaps its lower edge. */
-.band {
-  padding: 3.5rem 0 7rem;
-  background: var(--ink);
-  color: var(--paper);
-}
-.band + .container {
-  margin-top: -4rem;
-}
+/* ---------- Page header ---------- */
 
-.title {
-  font-family: "Sofia Sans Extra Condensed", sans-serif;
-  font-size: clamp(3.25rem, 10vw, 6rem);
-  font-weight: 800;
-  line-height: 0.95;
-  text-wrap: balance;
-}
-.intro {
-  max-width: 34rem;
-  margin-top: 1rem;
-  font-size: 1.25rem;
-}
-.heading {
-  margin-top: 3.5rem;
-  font-family: "Sofia Sans Extra Condensed", sans-serif;
-  font-size: 2.25rem;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-/* ---------- Ticket ---------- */
-
-.tickets {
-  display: grid;
-  gap: 1.25rem;
-}
-.ticket {
-  display: flex;
-  background: var(--ticket);
-  border-radius: 0.5rem;
-}
-.ticketMain {
-  flex: 1;
-  min-width: 0; /* lets long titles wrap */
-  padding: 1.75rem 2rem;
-}
-/* The tear-off part, with a dashed line */
-.stub {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  flex: 0 0 13rem;
-  padding: 1.5rem;
-  border-left: 3px dashed var(--ink);
-  text-align: center;
-}
-/* The two half circles cut out of the ticket, at the ends of the dashed line */
-.stub::before,
-.stub::after {
-  content: "";
-  position: absolute;
-  left: -0.875rem;
-  width: 1.625rem;
-  height: 0.8125rem;
-  background: var(--cut, var(--background));
-}
-.stub::before {
-  top: 0;
-  border-radius: 0 0 1rem 1rem;
-}
-.stub::after {
-  bottom: 0;
-  border-radius: 1rem 1rem 0 0;
-}
-/* Tickets that overlap the dark band: the top cut must be dark */
-.onBand .stub::before {
-  background: var(--ink);
-}
-
-.ticketTitle {
-  font-family: "Sofia Sans Extra Condensed", sans-serif;
-  font-size: 2.25rem;
-  font-weight: 700;
-  line-height: 1.05;
-}
-.ticketText {
-  margin-top: 0.5rem;
-}
-.day {
-  font-family: "Sofia Sans Extra Condensed", sans-serif;
-  font-size: 4.5rem;
-  font-weight: 800;
-  line-height: 0.85;
-}
-.month {
-  margin-top: 0.5rem;
-  font-weight: 600;
-}
-.code {
-  font-family: "Sofia Sans Extra Condensed", sans-serif;
-  font-size: 2.25rem;
-  font-weight: 800;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
-/* A whole ticket that is a link */
-a.ticket:hover .ticketTitle {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 4px;
-}
-
-/* A used ticket: the tear-off part is torn away a little */
-.used {
-  background: none;
-}
-.used .ticketMain,
-.used .stub {
-  background: var(--paper);
-  border-radius: 0.5rem;
-}
-.used .stub {
-  margin-left: 0.5rem;
-  border-left: 0;
-  transform: rotate(3deg);
-}
-.used .stub::before,
-.used .stub::after {
-  display: none;
-}
-.checkedIn {
-  color: var(--green);
-  font-weight: 700;
-}
-
-/* ---------- Steps (about page) ---------- */
-
-.steps {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.5rem;
-  margin-top: 1.25rem;
-}
-.stepNumber {
-  font-family: "Sofia Sans Extra Condensed", sans-serif;
-  font-size: 3rem;
-  font-weight: 800;
-  line-height: 1;
-}
-
-/* ---------- Buses (event page) ---------- */
-
-.bus {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 1.5rem;
-  padding: 1rem 0;
-  border-bottom: 2px solid var(--ink);
-}
-.busTime {
-  font-family: "Sofia Sans Extra Condensed", sans-serif;
-  font-size: 2.25rem;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-/* ---------- Live page ---------- */
-
-.board {
-  padding: 2rem;
-  background: var(--paper);
-  border-radius: 0.5rem;
-}
-.boardTop {
+.pageHeader {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1rem 3rem;
-}
-.bigNumber {
-  font-family: "Sofia Sans Extra Condensed", sans-serif;
-  font-size: clamp(6rem, 20vw, 10rem);
-  font-weight: 800;
-  line-height: 0.8;
-}
-.numbers {
-  display: flex;
-  gap: 3rem;
-}
-.number {
-  font-family: "Sofia Sans Extra Condensed", sans-serif;
-  font-size: 3rem;
-  font-weight: 700;
-  line-height: 1;
-}
-/* One small ticket for each real ticket */
-.strip {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(2.5rem, 1fr));
-  gap: 0.5rem;
-  margin: 2rem 0 1.25rem;
-}
-.mini {
-  height: 3.5rem;
-  background: var(--ticket);
-  border: 2px solid var(--ticket);
-  border-radius: 0.25rem;
-  transition:
-    background-color 0.5s,
-    transform 0.5s;
-}
-/* A sold one: only the empty outline is left */
-.sold {
-  background: transparent;
-  border: 2px dashed #8587b5;
-  transform: rotate(-4deg) scale(0.88);
+  gap: 16px;
+  margin-bottom: 28px;
 }
 
-/* ---------- Buttons, links and messages ---------- */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
 
-.button {
-  display: inline-block;
-  margin-top: 1.5rem;
-  padding: 0.75rem 1.5rem;
-  background: var(--ink);
-  border: 2px solid var(--ink);
-  border-radius: 0.5rem;
-  color: var(--paper);
+.pageTitle {
+  text-wrap: balance;
+  font-size: clamp(26px, 3.2vw, 32px);
   font-weight: 700;
-  cursor: pointer;
 }
-.button:hover {
-  background: #33358a;
+
+.pageSubtitle {
+  margin-top: 6px;
+  color: var(--text-2);
+  font-size: 15px;
 }
-.button:disabled {
-  background: #d3d5e8;
-  border-color: #d3d5e8;
-  color: #4a4b78;
-  cursor: not-allowed;
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.15s, gap 0.15s;
 }
-/* A light button, for the dark band */
-.buttonLight {
-  composes: button;
-  background: transparent;
-  border-color: var(--paper);
+
+.backLink:hover {
+  color: var(--text);
+  gap: 9px;
 }
+
 .link {
+  color: var(--accent);
   font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover {
   text-decoration: underline;
-  text-underline-offset: 3px;
 }
-.message {
-  min-height: 1.5em;
-  margin-top: 1rem;
+
+.sectionHead {
+  margin-bottom: 20px;
+}
+
+.sectionTitle {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.iconTile {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* =========================================================
+   About (all events)
+   ========================================================= */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+  padding: 32px 0 56px;
+}
+
+.heroTitle {
+  margin-top: 18px;
+  text-wrap: balance;
+  font-size: clamp(34px, 5vw, 52px);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.heroTitle em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.heroText {
+  max-width: 34rem;
+  margin: 18px 0 28px;
+  color: var(--text-2);
+  font-size: 17px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.stepsCard {
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.cardHead h2 {
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.cardHead p {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.stepList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.stepNumber {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.eventGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eventCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  height: 100%;
+  padding: 22px;
+  text-decoration: none;
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s;
+}
+
+.eventCard:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+  border-color: var(--border-strong);
+}
+
+.eventBody {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.eventTitle {
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.meta svg {
+  color: var(--text-3);
+}
+
+.cardLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  transition: gap 0.15s;
+}
+
+.eventCard:hover .cardLink {
+  gap: 10px;
+}
+
+/* The small calendar page with the month and the day */
+.dateTile {
+  display: grid;
+  flex-shrink: 0;
+  width: 60px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+}
+
+.dateMonth {
+  padding: 3px 0;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dateDay {
+  padding: 6px 0 8px;
+  font-size: 24px;
+  font-weight: 750;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.dateTileLarge {
+  width: 84px;
+}
+
+.dateTileLarge .dateMonth {
+  padding: 5px 0;
+  font-size: 12px;
+}
+
+.dateTileLarge .dateDay {
+  padding: 10px 0 12px;
+  font-size: 34px;
+}
+
+/* =========================================================
+   Event details
+   ========================================================= */
+
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 24px;
+}
+
+.detailMain {
+  padding: 28px;
+}
+
+.detailHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.detailTitle {
+  text-wrap: balance;
+  font-size: clamp(26px, 3.6vw, 36px);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.description {
+  margin: 20px 0 24px;
+  color: var(--text-2);
+  font-size: 16px;
+}
+
+.facts {
+  display: grid;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.facts li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.facts li span:first-of-type {
+  min-width: 70px;
+  color: var(--text-3);
+}
+
+.facts li strong {
   font-weight: 600;
 }
-.error {
-  color: var(--red);
+
+.facts svg {
+  color: var(--text-3);
+}
+
+.side {
+  padding: 22px;
+}
+
+.busList {
+  display: grid;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.busList li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.busTime {
+  min-width: 52px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.busInfo {
+  display: grid;
+  min-width: 0;
+}
+
+.busInfo span:last-child {
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.sideNote {
+  margin-top: 12px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+/* =========================================================
+   Live tickets
+   ========================================================= */
+
+.liveDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 0 rgb(21 128 61 / 0.5);
+  animation: pulse 1.8s infinite;
+}
+
+.liveDotOff {
+  background: var(--danger);
+  animation: none;
+}
+
+@keyframes pulse {
+  70% {
+    box-shadow: 0 0 0 8px rgb(21 128 61 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(21 128 61 / 0);
+  }
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.stat {
+  padding: 20px;
+}
+
+.statLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 13px;
   font-weight: 600;
 }
-.empty {
-  padding: 2rem;
-  background: var(--paper);
-  border-radius: 0.5rem;
+
+.statValue {
+  margin-top: 8px;
+  font-size: 32px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
-/* The ticket that appears after pressing "Get ticket" */
-.newTicket {
-  --cut: var(--paper); /* it lies on the white board */
-  composes: ticket;
-  margin-top: 1.5rem;
-  animation: print 0.6s ease-out;
+.statValue small {
+  margin-left: 6px;
+  color: var(--text-3);
+  font-size: 15px;
+  font-weight: 500;
 }
-@keyframes print {
-  from {
-    clip-path: inset(0 100% 0 0);
+
+.statSkeleton {
+  width: 64px;
+  height: 32px;
+  margin-top: 8px;
+}
+
+.board {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+}
+
+.meterHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.meterHead strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.meter {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.meterFill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.5s var(--ease);
+}
+
+.boardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.updated {
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.alertBody {
+  display: grid;
+  gap: 4px;
+}
+
+/* =========================================================
+   My tickets
+   ========================================================= */
+
+.ticketList {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ticketCard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+}
+
+.ticketInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.ticketTitle {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ticketSide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.used {
+  background: var(--surface-2);
+}
+
+.used .iconTile {
+  background: var(--surface);
+  color: var(--text-3);
+}
+
+/* The ticket code the student shows at the door */
+.code {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 900px) {
+  .hero,
+  .detail {
+    grid-template-columns: 1fr;
   }
-  to {
-    clip-path: inset(0 0 0 0);
+
+  .hero {
+    gap: 32px;
+    padding-top: 24px;
   }
 }
 
-/* A clear outline for people who use the keyboard */
-.page a:focus-visible,
-.page button:focus-visible {
-  outline: 3px solid #5b5fe0;
-  outline-offset: 3px;
-}
-.band a:focus-visible {
-  outline-color: var(--ticket);
-}
+@media (max-width: 640px) {
+  .eventGrid {
+    grid-template-columns: 1fr;
+  }
 
-/* ---------- Phones ---------- */
+  .stats {
+    grid-template-columns: 1fr;
+  }
 
-@media (max-width: 40rem) {
-  .ticket {
+  .detailMain {
+    padding: 20px;
+  }
+
+  .detailHead {
     flex-direction: column;
+    gap: 14px;
   }
-  .ticketMain {
-    padding: 1.5rem;
-  }
-  .stub {
-    flex-basis: auto;
-    border-top: 3px dashed var(--ink);
-    border-left: 0;
-  }
-  /* The cuts move to the left and right sides */
-  .stub::before,
-  .stub::after,
-  .onBand .stub::before {
-    top: -0.875rem;
-    bottom: auto;
-    width: 0.8125rem;
-    height: 1.625rem;
-    background: var(--cut, var(--background));
-  }
-  .stub::before {
-    left: 0;
-    border-radius: 0 1rem 1rem 0;
-  }
-  .stub::after {
-    right: 0;
-    left: auto;
-    border-radius: 1rem 0 0 1rem;
-  }
-  .used .stub {
-    margin: 0.5rem 0 0;
-    border-top: 0;
-    transform: rotate(1.5deg);
-  }
-  .steps {
-    grid-template-columns: 1fr 1fr;
-  }
-  .board {
-    padding: 1.5rem;
-  }
-}
 
-/* Some people turn animations off in their system */
-@media (prefers-reduced-motion: reduce) {
-  .newTicket {
-    animation: none;
+  .ticketCard {
+    flex-wrap: wrap;
   }
-  .mini {
-    transition: none;
+
+  .ticketSide {
+    justify-content: flex-start;
+    width: 100%;
   }
 }

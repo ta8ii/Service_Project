@@ -50,7 +50,7 @@ export default function CafeteriaAboutPage({ hours, categories }: Props) {
   return (
     <div className="container">
       <Head>
-        <title>Cafeteria · CampusCafé</title>
+        <title>Cafeteria · Campus Hub</title>
       </Head>
 
       <section className={`${styles.hero} fade-in`}>
