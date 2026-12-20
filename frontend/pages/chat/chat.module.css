@@ -1,0 +1,223 @@
+/* Page layouts for the chat pages.
+   Colors, buttons, cards, badges and alerts come from styles/globals.css,
+   so the chat pages look like the cafeteria and events pages. */
+
+.page {
+  padding-top: 40px;
+  padding-bottom: 48px;
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding-top: 24px;
+  }
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.title {
+  text-wrap: balance;
+  font-size: clamp(26px, 3.2vw, 32px);
+  font-weight: 700;
+}
+
+.subtitle {
+  margin-top: 6px;
+  color: var(--text-2);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  color: var(--text);
+}
+
+.narrow {
+  max-width: 720px;
+}
+
+.panel {
+  padding: 28px;
+}
+
+.steps {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.stepNumber {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* ---------- Group list ---------- */
+
+.groupGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.groupCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: 20px;
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.groupCard:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+.groupTitle {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.cardLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bigNumber {
+  margin: 20px 0;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.bigLabel {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ---------- Chat room ---------- */
+
+.room {
+  display: flex;
+  flex-direction: column;
+  height: min(70vh, 640px);
+  padding: 0;
+  overflow: hidden;
+}
+
+.messages {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  overflow-y: auto;
+  background: var(--surface-2);
+}
+
+.bubble {
+  max-width: 75%;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  align-self: flex-start;
+  overflow-wrap: anywhere;
+}
+
+/* My own messages are on the right */
+.mine {
+  align-self: flex-end;
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+
+.author {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.time {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-3);
+  font-size: 11px;
+}
+
+.composer {
+  display: flex;
+  gap: 10px;
+  padding: 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.composer .input {
+  flex: 1;
+}

@@ -100,8 +100,8 @@ Every service needs `PORT`, `MONGODB_URI` and `JWT_SECRET`. The table shows what
 | `services/borrowing-service` | `BOOK_SERVICE_URL` | waiting for Student 3 |
 | `services/event-service` | `TRIP_SERVICE_URL` | done |
 | `services/ticket-service` | `EVENT_SERVICE_URL` | done |
-| `services/group-service` | `ENROLLMENT_SERVICE_URL` | waiting for Student 5 |
-| `services/message-service` | `GROUP_SERVICE_URL` | waiting for Student 5 |
+| `services/group-service` | `ENROLLMENT_SERVICE_URL` | done |
+| `services/message-service` | `GROUP_SERVICE_URL` | done |
 | `services/route-service` | none | waiting for Student 6 |
 | `services/trip-service` | `ROUTE_SERVICE_URL`, `EVENT_SERVICE_URL` | waiting for Student 6 |
 

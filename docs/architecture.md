@@ -3,6 +3,68 @@
 <!-- The whole-system diagram is made by Student 5, and the frontend shell section by Student 3.
      This file only has Student 2's gateway section for now. When merging, keep every section. -->
 
+## System overview (Student 5)
+
+The browser opens the frontend (Vercel). The frontend calls only the API Gateway. The gateway forwards to auth-service and the 12 microservices. Every service has its own MongoDB database. Dotted arrows are service-to-service calls; the fake payment provider calls the order-service webhook.
+
+```mermaid
+flowchart TD
+  Browser["Browser"] --> FE["Vercel frontend :3000"]
+  FE --> GW["API Gateway :4000"]
+
+  GW --> AUTH["auth-service :4001"]
+  GW --> COURSE["course-service :5001"]
+  GW --> ENROLL["enrollment-service :5002"]
+  GW --> MENU["menu-service :5003"]
+  GW --> ORDER["order-service :5004"]
+  GW --> BOOK["book-service :5005"]
+  GW --> BORROW["borrowing-service :5006"]
+  GW --> EVENT["event-service :5007"]
+  GW --> TICKET["ticket-service :5008"]
+  GW --> GROUP["group-service :5009"]
+  GW --> MESSAGE["message-service :5010"]
+  GW --> ROUTE["route-service :5011"]
+  GW --> TRIP["trip-service :5012"]
+
+  AUTH --> DB1[("campus_auth")]
+  COURSE --> DB2[("campus_courses")]
+  ENROLL --> DB3[("campus_enrollments")]
+  MENU --> DB4[("campus_menu")]
+  ORDER --> DB5[("campus_orders")]
+  BOOK --> DB6[("campus_books")]
+  BORROW --> DB7[("campus_borrowings")]
+  EVENT --> DB8[("campus_events")]
+  TICKET --> DB9[("campus_tickets")]
+  GROUP --> DB10[("campus_groups")]
+  MESSAGE --> DB11[("campus_messages")]
+  ROUTE --> DB12[("campus_routes")]
+  TRIP --> DB13[("campus_trips")]
+
+  ENROLL -.-> GROUP
+  GROUP -.-> ENROLL
+  ORDER -.-> EVENT
+  BOOK -.-> COURSE
+  EVENT -.-> TRIP
+  TRIP -.-> EVENT
+  PAY["Fake payment provider"] -- webhook --> ORDER
+```
+
+| Service | Owner | Real-time method |
+| --- | --- | --- |
+| auth-service | Student 1 | SSE |
+| course-service | Student 1 | SSE |
+| enrollment-service | Student 1 | SSE |
+| menu-service | Student 2 | Webhook |
+| order-service | Student 2 | Webhook |
+| book-service | Student 3 | Long polling |
+| borrowing-service | Student 3 | Long polling |
+| event-service | Student 4 | Short polling |
+| ticket-service | Student 4 | Short polling |
+| group-service | Student 5 | WebSockets (chat) |
+| message-service | Student 5 | WebSockets (chat) |
+| route-service | Student 6 | WebSockets (bus tracking) |
+| trip-service | Student 6 | WebSockets (bus tracking) |
+
 ## API Gateway (Student 2)
 
 The gateway (`gateway/`, port 4000) is the only URL the frontend calls. It does not check the JWT: it forwards the `Authorization` header and each service checks the token itself.
