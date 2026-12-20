@@ -23,7 +23,7 @@
 .bar {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 24px;
   height: var(--nav-height);
 }
 
@@ -151,14 +151,78 @@
   display: none;
 }
 
+/* ---------- "My account" shortcuts (desktop) ---------- */
+
+.account {
+  position: relative;
+}
+
+.accountButton {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+
+.accountButton::-webkit-details-marker {
+  display: none;
+}
+
+.accountButton:hover,
+.account[open] .accountButton {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.accountButton.active {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.accountMenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  display: grid;
+  min-width: 170px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.accountLink {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.accountLink:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
 /* ---------- Mobile menu ---------- */
 
 .mobileMenu {
   display: none;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1100px) {
   .links {
+    display: none;
+  }
+
+  .account {
     display: none;
   }
 

@@ -103,3 +103,15 @@ Other details:
 - **SSE** (Student 1's `/api/courses/:id/seats/stream`) is streamed: the gateway has no compression and no buffering.
 - `GET /health` returns `{ status: 'ok', services: [...prefixes] }`.
 - If a service is down, the gateway answers `502` with a JSON message. If an `_SERVICE_URL` is missing, only that route is disabled and a warning is printed at startup.
+
+## Frontend shell (Student 3)
+
+The frontend (`frontend/`, Next.js Pages Router, port 3000) is one app for all sections. Each section keeps its pages in its own folder (`pages/courses`, `cafeteria`, `library`, `events`, `chat`, `buses`) and reuses the shared parts:
+
+- `components/Layout.tsx`: navbar with the seven sections (Home, Courses, Cafeteria, Library, Events, Chat, Buses), the user name, login/logout, a "My account" menu (Order food, My orders, My tickets) and the footer. `pages/_app.tsx` wraps every page in it. The home page (`pages/index.tsx`) has one card for each section.
+- `lib/auth.ts`: the JWT lives in a cookie named `token` (7 days, path `/`). `getUser()` decodes it (`sub`, `name`, `email`, `role`); `getTokenFromReq(req)` reads it in `getServerSideProps`.
+- `lib/api.ts`: `apiFetch` (browser) and `serverFetch` (server) call the gateway (`NEXT_PUBLIC_GATEWAY_URL` / `GATEWAY_URL`) and add `Authorization: Bearer <token>`.
+- Login and register (`/login`, `/register`) call `POST /api/auth/login` and `/api/auth/register` and save the returned `accessToken`. A local test login exists for `npm run dev` only.
+- Styling: the shared design system in `styles/globals.css` and one CSS module per section. Tailwind is available without a reset (see `frontend/README.md`).
+
+Details and Vercel steps: `frontend/README.md`. The library services and pages are described in [student-3-library.md](student-3-library.md).

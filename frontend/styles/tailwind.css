@@ -1,0 +1,43 @@
+/* =========================================================
+   Tailwind CSS, added WITHOUT touching the team's design system.
+
+   - No "preflight" (Tailwind's CSS reset) is loaded, so globals.css and every
+     CSS module keep looking exactly the same.
+   - Only the theme and the utility classes are loaded. A utility class beats an element
+     rule such as "p { margin: 0 }" from globals.css, so classes behave as they are written.
+   - Tailwind only scans the files listed in @source below. Teammates' pages are not
+     scanned, so no utility class is generated for them. To use Tailwind in a new file,
+     add that file or folder to the list.
+   - Do not put the class name "container" in a scanned file: Tailwind would generate its own
+     .container and change the width of the team's .container. Use "mx-auto max-w-[1120px] px-4".
+   - The colors below point to the team's :root variables, so "bg-accent" or
+     "text-muted" always match the rest of the app.
+   ========================================================= */
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" source(none);
+
+/* Files and folders where Tailwind classes may be used */
+@source "../pages/index.tsx";
+@source "../pages/library";
+@source "../components/home";
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text);
+  --color-muted: var(--text-2);
+  --color-faint: var(--text-3);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --radius-card: var(--radius);
+  --shadow-card: var(--shadow-sm);
+  --shadow-card-hover: var(--shadow);
+}
