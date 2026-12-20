@@ -72,7 +72,7 @@ export default function AboutLibraryPage({ total, books }: Props) {
           {books.length === 0 ? (
             <p className="text-muted">The book list is not available right now. Please try again later.</p>
           ) : (
-            <ul className="flex flex-col divide-y divide-line">
+            <ul className="m-0 flex list-none flex-col divide-y divide-line p-0">
               {books.map((book) => (
                 <li key={book._id}>
                   <Link

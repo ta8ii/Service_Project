@@ -294,7 +294,7 @@ function DetailsCard({ profile, onSaved }: { profile: Profile; onSaved: (p: Prof
           <label className="field">
             <span className="field-label">About me</span>
             <textarea
-              className={`input ${styles.textarea}`}
+              className="input"
               value={form.bio}
               onChange={set("bio")}
               maxLength={300}

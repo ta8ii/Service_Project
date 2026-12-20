@@ -65,14 +65,14 @@ export default function AboutBusesPage({ routes }: Props) {
         </p>
 
         <div className={styles.actions}>
-          <a href="#routes" className="btn btn-primary">
+          <a href="#routes" className="btn btn-primary btn-lg">
             Explore routes
             <ArrowRightIcon size={18} />
           </a>
 
           <Link
             href="/buses/my-trips"
-            className="btn btn-secondary"
+            className="btn btn-secondary btn-lg"
           >
             My trips
           </Link>

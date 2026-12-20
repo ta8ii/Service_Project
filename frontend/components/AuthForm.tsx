@@ -4,9 +4,9 @@
 // and expects { accessToken } in the answer. Nothing is faked: if the call fails, the error is shown.
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { apiFetch } from "@/lib/api";
-import { setToken } from "@/lib/auth";
+import { getUser, setToken } from "@/lib/auth";
 import { AlertIcon, CheckIcon, LogoIcon } from "./Icons";
 import styles from "./Auth.module.css";
 
@@ -42,6 +42,11 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
 
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  // Already logged in: there is nothing to do here, so go where the student was heading
+  useEffect(() => {
+    if (router.isReady && getUser()) router.replace(safeNext(router.query.next, "/profile"));
+  }, [router]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();

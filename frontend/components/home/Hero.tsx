@@ -49,13 +49,13 @@ export default function Hero() {
             <>
               <Link
                 href="/courses/my"
-                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-6 text-[15px] font-bold text-[#c94d0a] no-underline shadow-lg transition hover:-translate-y-0.5"
+                className="inline-flex min-h-[50px] items-center gap-2 rounded-[10px] bg-white px-6 text-[15px] font-bold text-[#c94d0a] no-underline shadow-lg transition hover:-translate-y-0.5"
               >
                 My courses <ArrowRightIcon size={18} />
               </Link>
               <Link
                 href="/profile"
-                className="inline-flex min-h-12 items-center rounded-xl border border-white/40 bg-white/10 px-6 text-[15px] font-bold text-white no-underline backdrop-blur transition hover:bg-white/20"
+                className="inline-flex min-h-[50px] items-center rounded-[10px] border border-white/40 bg-white/10 px-6 text-[15px] font-bold text-white no-underline backdrop-blur transition hover:bg-white/20"
               >
                 View my profile
               </Link>
@@ -64,13 +64,13 @@ export default function Hero() {
             <>
               <Link
                 href="/register"
-                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-6 text-[15px] font-bold text-[#c94d0a] no-underline shadow-lg transition hover:-translate-y-0.5"
+                className="inline-flex min-h-[50px] items-center gap-2 rounded-[10px] bg-white px-6 text-[15px] font-bold text-[#c94d0a] no-underline shadow-lg transition hover:-translate-y-0.5"
               >
                 Create your account <ArrowRightIcon size={18} />
               </Link>
               <Link
                 href="/login"
-                className="inline-flex min-h-12 items-center rounded-xl border border-white/40 bg-white/10 px-6 text-[15px] font-bold text-white no-underline backdrop-blur transition hover:bg-white/20"
+                className="inline-flex min-h-[50px] items-center rounded-[10px] border border-white/40 bg-white/10 px-6 text-[15px] font-bold text-white no-underline backdrop-blur transition hover:bg-white/20"
               >
                 I already have one
               </Link>
