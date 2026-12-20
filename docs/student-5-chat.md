@@ -173,7 +173,7 @@ The WebSocket gateway does not use `JwtAuthGuard`. It verifies the token itself 
 
 **Between my own services.** message-service calls `GET {GROUP_SERVICE_URL}/groups/:groupId/is-member/:userId` and forwards the `Authorization` header, both for `GET /messages/:groupId` and for the `joinGroup` event. The code is `isMember()` in `messages.service.ts`.
 
-**Status:** the code on my side is done. The call between the services has **not been tested yet**, because enrollment-service (Student 1) is not in the repository yet. It must provide `GET /enrollments/check` returning `{ "enrolled": true | false }` and must call `POST /groups/join`.
+**Status:** the code on both sides is in the repository. Student 1's enrollment-service provides `GET /enrollments/check` (it returns `{ "enrolled": true | false }`) and calls `POST /groups/join` with `{ courseId, courseTitle }` after a student enrolls, which matches group-service. The code was read and matches, but the call between the services has **not been tested at runtime yet**.
 
 ## 9. Deployment
 
