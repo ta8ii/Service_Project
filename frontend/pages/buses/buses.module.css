@@ -1,0 +1,550 @@
+.page {
+  padding-top: 40px;
+  padding-bottom: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* Page headings */
+
+.pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.pageTitle {
+  font-size: 36px;
+  font-weight: 750;
+  color: var(--text);
+  letter-spacing: -1px;
+  margin-bottom: 8px;
+}
+
+.pageSubtitle {
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 14px;
+  text-decoration: none;
+  width: fit-content;
+}
+
+.backLink:hover {
+  color: var(--accent);
+}
+
+/* About buses hero */
+
+.hero {
+  padding: 56px 40px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.heroTitle {
+  font-size: clamp(32px, 5vw, 52px);
+  line-height: 1.15;
+  font-weight: 750;
+  letter-spacing: -2px;
+  max-width: 720px;
+  color: var(--text);
+  margin-bottom: 18px;
+}
+
+.heroTitle em {
+  color: var(--accent);
+  font-style: normal;
+}
+
+.heroText {
+  color: var(--text-2);
+  max-width: 560px;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* Section headings */
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.sectionTitle {
+  font-size: 23px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* How it works */
+
+.stepsCard {
+  padding: 28px;
+}
+
+.stepList {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.stepNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.stepList h3 {
+  font-size: 16px;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.stepList p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+/* Route cards */
+
+.routeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.routeCard {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.routeCard:hover {
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+
+.iconTile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.routeBody {
+  flex: 1;
+}
+
+.routeTitle {
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+
+.cardLink {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+.cardLink:hover {
+  color: var(--accent-hover);
+}
+
+/* Route details */
+
+.detail {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.panel {
+  padding: 24px;
+  min-width: 0;
+}
+
+/* Vertical bus stops */
+
+.stopList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stopItem {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+  gap: 16px;
+  min-height: 72px;
+  padding-bottom: 24px;
+}
+
+.stopItem:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  width: 2px;
+  background: var(--border-strong);
+  left: 19px;
+  top: 36px;
+  bottom: -4px;
+}
+
+.stopItem:last-child {
+  padding-bottom: 0;
+  min-height: 40px;
+}
+
+.stopMarker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-2);
+  position: relative;
+  z-index: 1;
+}
+
+.stopReached {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: var(--success);
+}
+
+.stopCurrent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  box-shadow: 0 0 0 5px var(--accent-soft);
+}
+
+.stopInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 3px;
+}
+
+.stopInfo strong {
+  font-size: 15px;
+  color: var(--text);
+}
+
+.stopInfo small {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* Trips and booking */
+
+.tripList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tripCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px;
+}
+
+.tripInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.tripTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.tripSide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.bookingCard {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--surface);
+}
+
+.message {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+/* My trips statistics */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.statLabel {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.statValue {
+  font-size: 30px;
+  font-weight: 750;
+  color: var(--text);
+}
+
+/* Live tracking */
+
+.board {
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.boardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.boardHead h2 {
+  font-size: 21px;
+  color: var(--text);
+}
+
+.meterHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--text-2);
+  margin-bottom: 12px;
+}
+
+.meterHead strong {
+  color: var(--accent);
+}
+
+.meter {
+  height: 10px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.meterFill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+.coordinates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.coordinate {
+  padding: 16px;
+  background: var(--surface-2);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.coordinate span {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.coordinate strong {
+  font-size: 19px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Responsive design */
+
+@media (max-width: 900px) {
+  .detail {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    padding: 40px 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding-top: 24px;
+    padding-bottom: 40px;
+    gap: 24px;
+  }
+
+  .pageTitle {
+    font-size: 28px;
+  }
+
+  .pageHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hero {
+    padding: 28px 20px;
+  }
+
+  .heroTitle {
+    letter-spacing: -1px;
+  }
+
+  .stepList,
+  .routeGrid,
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .tripCard {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .tripSide {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .board,
+  .panel,
+  .stepsCard {
+    padding: 20px;
+  }
+
+  .coordinates {
+    gap: 10px;
+  }
+
+  .coordinate {
+    padding: 12px;
+  }
+
+  .coordinate strong {
+    font-size: 16px;
+  }
+}
