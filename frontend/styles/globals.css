@@ -4,6 +4,8 @@
    Page layouts live in each page's CSS module.
    ========================================================= */
 
+/* The font is loaded in pages/_document.tsx */
+
 :root {
   /* Surfaces */
   --bg: #faf9f7;
@@ -17,32 +19,36 @@
   --text-2: #57534e;
   --text-3: #8a847d;
 
-  /* Brand: one warm accent */
+  /* Brand: one warm orange accent (the original colors), with a warm gradient */
   --accent: #e8590c;
   --accent-hover: #c94d0a;
   --accent-soft: #fff1e7;
-  --accent-ring: rgb(232 89 12 / 0.28);
+  --accent-rgb: 232 89 12;
+  --accent-ring: rgb(var(--accent-rgb) / 0.28);
+  --gradient: linear-gradient(135deg, #e8590c 0%, #f76707 55%, #f59f00 100%);
+  --gradient-soft: linear-gradient(135deg, #fff1e7 0%, #fff7e0 100%);
 
   /* Status */
   --success: #15803d;
-  --success-soft: #ebf7ef;
+  --success-soft: #eafaf0;
   --danger: #b42318;
   --danger-soft: #fdf0ee;
   --warning: #a15c07;
   --warning-soft: #fff7e0;
 
   /* Shape and depth */
-  --radius-sm: 8px;
-  --radius: 12px;
-  --radius-lg: 18px;
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 24px;
   --shadow-sm: 0 1px 2px rgb(28 25 23 / 0.05);
-  --shadow: 0 1px 2px rgb(28 25 23 / 0.04), 0 4px 16px rgb(28 25 23 / 0.06);
-  --shadow-lg: 0 2px 4px rgb(28 25 23 / 0.04), 0 16px 40px rgb(28 25 23 / 0.1);
+  --shadow: 0 1px 2px rgb(28 25 23 / 0.04), 0 6px 20px rgb(28 25 23 / 0.06);
+  --shadow-lg: 0 2px 4px rgb(28 25 23 / 0.04), 0 20px 48px rgb(28 25 23 / 0.1);
+  --shadow-accent: 0 8px 24px rgb(var(--accent-rgb) / 0.3);
 
   /* Type */
-  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --nav-height: 64px;
+  --nav-height: 68px;
 }
 
 /* ---------- Base ---------- */
@@ -88,7 +94,8 @@ a {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -169,13 +176,17 @@ select {
 }
 
 .btn-primary {
-  background: var(--accent);
+  background: var(--gradient);
+  background-size: 140% 140%;
+  background-position: 0% 50%;
   color: #fff;
-  box-shadow: 0 1px 2px rgb(232 89 12 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.15);
+  box-shadow: 0 2px 8px rgb(var(--accent-rgb) / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  transition: background-position 0.3s var(--ease), box-shadow 0.2s var(--ease), transform 0.1s var(--ease);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background-position: 100% 50%;
+  box-shadow: var(--shadow-accent);
 }
 
 .btn-secondary {
@@ -217,6 +228,14 @@ select {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.gradient-text {
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .card-pad {

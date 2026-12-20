@@ -10,7 +10,7 @@ export default function App({ Component, pageProps }: AppProps) {
       <Head>
         <title>Campus Hub</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#faf9f7" />
+        <meta name="theme-color" content="#f6f7fb" />
       </Head>
       <Layout>
         <Component {...pageProps} />

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   Logger,
@@ -12,9 +13,21 @@ import * as bcrypt from 'bcrypt';
 import { Model } from 'mongoose';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { ChangePasswordDto, UpdateProfileDto } from './dto/update-profile.dto';
 import { User, UserDocument } from './schemas/user.schema';
 
 const BCRYPT_ROUNDS = 10;
+const PROFILE_FIELDS = ['studentId', 'faculty', 'major', 'year', 'phone', 'bio'] as const;
+
+// Trims strings and drops empty values, so "" never ends up in the database
+function clean<T extends object>(fields: T) {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(fields)) {
+    const v = typeof value === 'string' ? value.trim() : value;
+    if (v !== '' && v !== null && v !== undefined) out[key] = v;
+  }
+  return out;
+}
 
 @Injectable()
 export class AuthService implements OnModuleInit {
@@ -38,13 +51,11 @@ export class AuthService implements OnModuleInit {
   }
 
   async register(dto: RegisterDto) {
-    const passwordHash = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
+    const { password, ...fields } = dto;
+    const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
     try {
-      const user = await this.userModel.create({
-        name: dto.name,
-        email: dto.email,
-        passwordHash,
-      });
+      // role is not in the DTO (whitelist), so a new account is always a student
+      const user = await this.userModel.create({ ...clean(fields), passwordHash });
       return this.buildAuthResponse(user);
     } catch (error: any) {
       // 11000 = MongoDB duplicate key (the unique email index)
@@ -62,9 +73,38 @@ export class AuthService implements OnModuleInit {
   }
 
   async me(userId: string) {
+    return this.toPublicUser(await this.findUser(userId));
+  }
+
+  // Name and student fields. An empty value removes the field.
+  // A new token is returned, because the name is inside the token.
+  async updateProfile(userId: string, dto: UpdateProfileDto) {
+    const user = await this.findUser(userId);
+    if (dto.name !== undefined) user.name = dto.name.trim();
+    for (const key of PROFILE_FIELDS) {
+      const value = dto[key];
+      if (value === undefined) continue; // not sent: keep it
+      const v = typeof value === 'string' ? value.trim() : value;
+      user.set(key, v === '' || v === null ? undefined : v);
+    }
+    await user.save();
+    return this.buildAuthResponse(user);
+  }
+
+  async changePassword(userId: string, dto: ChangePasswordDto) {
+    const user = await this.findUser(userId);
+    if (!(await bcrypt.compare(dto.currentPassword, user.passwordHash))) {
+      throw new BadRequestException('Current password is wrong');
+    }
+    user.passwordHash = await bcrypt.hash(dto.newPassword, BCRYPT_ROUNDS);
+    await user.save();
+    return { message: 'Password changed' };
+  }
+
+  private async findUser(userId: string) {
     const user = await this.userModel.findById(userId);
     if (!user) throw new NotFoundException('User not found');
-    return this.toPublicUser(user);
+    return user;
   }
 
   private async buildAuthResponse(user: UserDocument) {
@@ -75,6 +115,18 @@ export class AuthService implements OnModuleInit {
   }
 
   private toPublicUser(user: UserDocument) {
-    return { id: user.id as string, name: user.name, email: user.email, role: user.role };
+    return {
+      id: user.id as string,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      studentId: user.studentId ?? null,
+      faculty: user.faculty ?? null,
+      major: user.major ?? null,
+      year: user.year ?? null,
+      phone: user.phone ?? null,
+      bio: user.bio ?? null,
+      createdAt: user.createdAt ?? null,
+    };
   }
 }

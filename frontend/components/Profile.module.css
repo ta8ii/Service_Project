@@ -1,0 +1,331 @@
+/* The profile page (pages/profile.tsx). Uses the global design system (.card, .input, .btn ...). */
+
+.page {
+  padding-top: 40px;
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.cover {
+  height: 150px;
+  background: radial-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1px) 0 0 / 22px 22px, var(--gradient);
+}
+
+.headerBody {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  margin-top: -56px;
+  padding: 0 32px 28px;
+}
+
+/* the avatar overlaps the cover by 56px; the text starts just below the cover */
+.identity {
+  padding-top: 68px;
+}
+
+.avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  border: 5px solid var(--surface);
+  border-radius: 50%;
+  background: var(--gradient);
+  color: #fff;
+  font-size: 40px;
+  font-weight: 800;
+  box-shadow: var(--shadow-lg);
+}
+
+.identity {
+  display: grid;
+  gap: 6px;
+}
+
+.identity h1 {
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.identity p {
+  color: var(--text-2);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.badges :global(.badge-accent) {
+  text-transform: capitalize;
+}
+
+/* ---------- Columns ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.mainCol,
+.sideCol {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+}
+
+.card {
+  display: grid;
+  gap: 18px;
+  padding: 26px;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.bio {
+  padding: 14px 16px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--accent-soft);
+  color: var(--text-2);
+  font-style: italic;
+}
+
+/* ---------- Details ---------- */
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.infoRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.infoIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.infoText {
+  display: grid;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.infoLabel {
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.infoValue {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.infoEmpty {
+  color: var(--text-3);
+  font-style: italic;
+}
+
+/* ---------- Forms ---------- */
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.textarea {
+  min-height: 90px;
+  padding: 12px 14px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ---------- Side column ---------- */
+
+.progressHead {
+  display: grid;
+  gap: 2px;
+}
+
+.progressHead strong {
+  font-size: 30px;
+  font-weight: 800;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.progressHead span {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.progress {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--gradient);
+  transition: width 0.6s var(--ease);
+}
+
+.shortcuts {
+  display: grid;
+  gap: 6px;
+}
+
+.shortcut {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.shortcut:hover {
+  background: var(--surface-2);
+  transform: translateX(3px);
+}
+
+.shortcutIcon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+}
+
+.toneIndigo {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.toneOrange {
+  background: #fff7ed;
+  color: #ea580c;
+}
+
+.toneGreen {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.tonePink {
+  background: #fdf2f8;
+  color: #db2777;
+}
+
+.toneAmber {
+  background: #fffbeb;
+  color: #d97706;
+}
+
+.toneSky {
+  background: #f0f9ff;
+  color: #0284c7;
+}
+
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .headerBody {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 0 20px 22px;
+  }
+
+  .identity {
+    padding-top: 0;
+  }
+
+  .avatar {
+    width: 96px;
+    height: 96px;
+    font-size: 32px;
+  }
+
+  .infoGrid,
+  .row {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 20px;
+  }
+}

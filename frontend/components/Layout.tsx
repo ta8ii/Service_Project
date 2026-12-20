@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useReducer, useState, useSyncExternalStore, type ReactNode } from "react";
 import { clearToken, getToken, readUser } from "@/lib/auth";
-import { CloseIcon, LogoIcon, LogoutIcon, MenuIcon } from "./Icons";
+import { ChevronDownIcon, CloseIcon, LogoIcon, LogoutIcon, MenuIcon, UserIcon } from "./Icons";
 import styles from "./Layout.module.css";
 
 // The seven sections of the official contract
@@ -17,18 +17,19 @@ const LINKS = [
   { href: "/buses/about", label: "Buses" },
 ];
 
-// Shortcuts for logged-in users (kept from the first version of the navbar)
+// Shortcuts for logged-in users
 const ACCOUNT_LINKS = [
-  { href: "/cafeteria/checkout", label: "Order food" },
-  { href: "/cafeteria/orders", label: "My orders" },
   { href: "/courses/my", label: "My courses" },
+  { href: "/cafeteria/orders", label: "My orders" },
+  { href: "/cafeteria/checkout", label: "Order food" },
+  { href: "/library/my", label: "My books" },
   { href: "/events/my-tickets", label: "My tickets" },
   { href: "/buses/my-trips", label: "My trips" },
 ];
 
 type User = { name: string; email: string; role: string };
 
-function initials(name: string) {
+export function initials(name: string) {
   return name
     .split(" ")
     .filter(Boolean)
@@ -55,11 +56,16 @@ export default function Layout({ children }: { children: ReactNode }) {
   const setMenuOpen = (update: (open: boolean) => boolean) =>
     setMenuPath(update(menuOpen) ? router.asPath : null);
 
+  // The account dropdown works the same way: it closes on every page change
+  const [accountPath, setAccountPath] = useState<string | null>(null);
+  const accountOpen = accountPath === router.asPath;
+
   // After logout the layout must render again, even when we are already on "/"
   const [, refresh] = useReducer((n: number) => n + 1, 0);
 
   function logout() {
     clearToken();
+    setAccountPath(null);
     refresh();
     router.push("/");
   }
@@ -67,7 +73,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   // Every page of a section lights up the link of that section ("/events/live/3" -> Events)
   const isActive = (href: string) =>
     href === "/" ? router.pathname === "/" : router.pathname.startsWith(`/${href.split("/")[1]}`);
-  const accountActive = ACCOUNT_LINKS.some((link) => router.pathname === link.href);
+  const accountActive = router.pathname === "/profile" || ACCOUNT_LINKS.some((link) => router.pathname === link.href);
 
   return (
     <div className={styles.shell}>
@@ -97,32 +103,62 @@ export default function Layout({ children }: { children: ReactNode }) {
 
           <div className={styles.right}>
             {user ? (
-              <div className={styles.user}>
-                <details className={styles.account}>
-                  <summary className={`${styles.accountButton} ${accountActive ? styles.active : ""}`}>My account</summary>
-                  <div className={styles.accountMenu}>
-                    {ACCOUNT_LINKS.map((link) => (
-                      <Link key={link.href} href={link.href} className={styles.accountLink}>
-                        {link.label}
-                      </Link>
-                    ))}
-                  </div>
-                </details>
-                <span className={styles.avatar} aria-hidden="true">
-                  {initials(user.name)}
-                </span>
-                <span className={styles.userText}>
-                  <span className={styles.userName}>{user.name}</span>
-                  <span className={styles.userRole}>{user.role}</span>
-                </span>
-                <button className={styles.iconButton} onClick={logout} title="Log out" aria-label="Log out">
-                  <LogoutIcon size={18} />
+              <div className={styles.account}>
+                <button
+                  className={`${styles.accountButton} ${accountActive ? styles.active : ""}`}
+                  onClick={() => setAccountPath(accountOpen ? null : router.asPath)}
+                  aria-expanded={accountOpen}
+                  aria-haspopup="menu"
+                >
+                  <span className={styles.avatar} aria-hidden="true">
+                    {initials(user.name)}
+                  </span>
+                  <span className={styles.userText}>
+                    <span className={styles.userName}>{user.name}</span>
+                    <span className={styles.userRole}>{user.role}</span>
+                  </span>
+                  <ChevronDownIcon size={16} className={`${styles.chevron} ${accountOpen ? styles.chevronOpen : ""}`} />
                 </button>
+
+                {accountOpen && (
+                  <>
+                    <button className={styles.backdrop} aria-label="Close menu" onClick={() => setAccountPath(null)} />
+                    <div className={styles.accountMenu} role="menu">
+                      <div className={styles.menuHead}>
+                        <span className={`${styles.avatar} ${styles.avatarLg}`} aria-hidden="true">
+                          {initials(user.name)}
+                        </span>
+                        <span className={styles.menuHeadText}>
+                          <strong>{user.name}</strong>
+                          <span>{user.email}</span>
+                        </span>
+                      </div>
+                      <Link href="/profile" className={`${styles.accountLink} ${styles.profileLink}`} role="menuitem">
+                        <UserIcon size={17} /> My profile
+                      </Link>
+                      <div className={styles.menuDivider} />
+                      {ACCOUNT_LINKS.map((link) => (
+                        <Link key={link.href} href={link.href} className={styles.accountLink} role="menuitem">
+                          {link.label}
+                        </Link>
+                      ))}
+                      <div className={styles.menuDivider} />
+                      <button className={`${styles.accountLink} ${styles.logoutLink}`} onClick={logout} role="menuitem">
+                        <LogoutIcon size={17} /> Log out
+                      </button>
+                    </div>
+                  </>
+                )}
               </div>
             ) : (
-              <Link href="/login" className="btn btn-primary">
-                Log in
-              </Link>
+              <div className={styles.guest}>
+                <Link href="/login" className="btn btn-ghost">
+                  Log in
+                </Link>
+                <Link href="/register" className="btn btn-primary">
+                  Sign up
+                </Link>
+              </div>
             )}
 
             <button
@@ -147,24 +183,39 @@ export default function Layout({ children }: { children: ReactNode }) {
                 {link.label}
               </Link>
             ))}
-            {user &&
-              ACCOUNT_LINKS.map((link) => (
+            {user && (
+              <>
+                <span className={styles.mobileTitle}>My account</span>
                 <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`${styles.mobileLink} ${router.pathname === link.href ? styles.active : ""}`}
+                  href="/profile"
+                  className={`${styles.mobileLink} ${router.pathname === "/profile" ? styles.active : ""}`}
                 >
-                  {link.label}
+                  My profile
                 </Link>
-              ))}
+                {ACCOUNT_LINKS.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`${styles.mobileLink} ${router.pathname === link.href ? styles.active : ""}`}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </>
+            )}
             {user ? (
               <button className={styles.mobileLink} onClick={logout}>
                 Log out ({user.name})
               </button>
             ) : (
-              <Link href="/register" className={styles.mobileLink}>
-                Create account
-              </Link>
+              <>
+                <Link href="/login" className={styles.mobileLink}>
+                  Log in
+                </Link>
+                <Link href="/register" className={styles.mobileLink}>
+                  Create account
+                </Link>
+              </>
             )}
           </nav>
         )}
@@ -173,12 +224,53 @@ export default function Layout({ children }: { children: ReactNode }) {
       <main className={styles.main}>{children}</main>
 
       <footer className={styles.footer}>
-        <div className={`container ${styles.footerInner}`}>
-          <span className={styles.brandSmall}>
-            <LogoIcon size={16} /> Campus Hub
-          </span>
-          <span>Courses, food, books, events, chat and buses in one place.</span>
-          <span className={styles.footerMuted}>© {new Date().getFullYear()} Campus services</span>
+        {/* .container only sets the side padding; the vertical spacing lives on the inner blocks */}
+        <div className="container">
+        <div className={styles.footerGrid}>
+          <div className={styles.footerBrand}>
+            <span className={styles.brandSmall}>
+              <span className={styles.logoSmall}>
+                <LogoIcon size={14} />
+              </span>
+              Campus Hub
+            </span>
+            <p>Courses, food, books, events, chat and buses. Everything a student needs, in one place.</p>
+          </div>
+          <div className={styles.footerCol}>
+            <span className={styles.footerTitle}>Explore</span>
+            {LINKS.slice(1, 4).map((link) => (
+              <Link key={link.href} href={link.href}>
+                {link.label}
+              </Link>
+            ))}
+          </div>
+          <div className={styles.footerCol}>
+            <span className={styles.footerTitle}>Campus life</span>
+            {LINKS.slice(4).map((link) => (
+              <Link key={link.href} href={link.href}>
+                {link.label}
+              </Link>
+            ))}
+          </div>
+          <div className={styles.footerCol}>
+            <span className={styles.footerTitle}>Account</span>
+            {user ? (
+              <>
+                <Link href="/profile">My profile</Link>
+                <Link href="/courses/my">My courses</Link>
+              </>
+            ) : (
+              <>
+                <Link href="/login">Log in</Link>
+                <Link href="/register">Create account</Link>
+              </>
+            )}
+          </div>
+        </div>
+        <div className={styles.footerBottom}>
+          <span>© {new Date().getFullYear()} Campus Hub · Campus services</span>
+          <span>Made for students</span>
+        </div>
         </div>
       </footer>
     </div>
