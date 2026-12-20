@@ -23,6 +23,7 @@ const ACCOUNT_LINKS = [
   { href: "/cafeteria/orders", label: "My orders" },
   { href: "/courses/my", label: "My courses" },
   { href: "/events/my-tickets", label: "My tickets" },
+  { href: "/buses/my-trips", label: "My trips" },
 ];
 
 type User = { name: string; email: string; role: string };

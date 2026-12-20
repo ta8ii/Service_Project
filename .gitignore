@@ -1,6 +1,22 @@
-node_modules
-dist
-.next
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
 .env
-.env.local
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+.next/
+coverage/
+
+# Logs
 *.log
+npm-debug.log*
+
+# Operating system
+.DS_Store
+Thumbs.db
+# TypeScript build cache
+*.tsbuildinfo
