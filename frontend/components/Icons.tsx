@@ -194,6 +194,12 @@ export const UsersIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const BookIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 19.5V5a3 3 0 0 1 3-3h13v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+  </Icon>
+);
+
 // The icon for a menu category
 export function CategoryIcon({ category, ...p }: IconProps & { category: string }) {
   if (category === "drink") return <DrinkIcon {...p} />;

@@ -21,6 +21,7 @@ const LINKS = [
 const ACCOUNT_LINKS = [
   { href: "/cafeteria/checkout", label: "Order food" },
   { href: "/cafeteria/orders", label: "My orders" },
+  { href: "/courses/my", label: "My courses" },
   { href: "/events/my-tickets", label: "My tickets" },
 ];
 

@@ -91,17 +91,17 @@ Every service needs `PORT`, `MONGODB_URI` and `JWT_SECRET`. The table shows what
 
 | Folder | Extra variables | `.env.example` |
 | --- | --- | --- |
-| `auth-service` | none | waiting for Student 1 |
-| `services/course-service` | none | waiting for Student 1 |
-| `services/enrollment-service` | `COURSE_SERVICE_URL`, `GROUP_SERVICE_URL` | waiting for Student 1 |
+| `auth-service` | none | done |
+| `services/course-service` | none | done |
+| `services/enrollment-service` | `COURSE_SERVICE_URL`, `GROUP_SERVICE_URL` | done |
 | `services/menu-service` | none | waiting for Student 2 |
 | `services/order-service` | `MENU_SERVICE_URL`, `EVENT_SERVICE_URL`, `WEBHOOK_SECRET`, `PUBLIC_URL` | waiting for Student 2 |
 | `services/book-service` | `COURSE_SERVICE_URL` | waiting for Student 3 |
 | `services/borrowing-service` | `BOOK_SERVICE_URL` | waiting for Student 3 |
 | `services/event-service` | `TRIP_SERVICE_URL` | done |
 | `services/ticket-service` | `EVENT_SERVICE_URL` | done |
-| `services/group-service` | `ENROLLMENT_SERVICE_URL` | waiting for Student 5 |
-| `services/message-service` | `GROUP_SERVICE_URL` | waiting for Student 5 |
+| `services/group-service` | `ENROLLMENT_SERVICE_URL` | done |
+| `services/message-service` | `GROUP_SERVICE_URL` | done |
 | `services/route-service` | none | waiting for Student 6 |
 | `services/trip-service` | `ROUTE_SERVICE_URL`, `EVENT_SERVICE_URL` | waiting for Student 6 |
 
