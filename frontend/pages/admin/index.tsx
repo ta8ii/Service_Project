@@ -33,6 +33,8 @@ type Borrowing = {
 };
 type Enrollment = { _id: string; userId: string; userName: string; courseId: string; courseTitle: string; createdAt: string };
 type Course = { _id: string; title: string; code?: string; capacity: number };
+type BusRoute = { _id: string; name: string };
+type Trip = { _id: string; routeName: string; departureTime: string; seats: number; bookedBy: string[]; status: string };
 type Seats = { enrolledCount: number; capacity: number; seatsLeft: number };
 
 type Props = {
@@ -43,6 +45,7 @@ type Props = {
   borrowings: Borrowing[];
   enrollments: Enrollment[];
   courses: Course[];
+  trips: Trip[];
   errors: string[];
 };
 
@@ -63,7 +66,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({ req }) => 
   if (user.role !== "admin") return { redirect: { destination: "/", permanent: false } };
 
   const errors: string[] = [];
-  const [users, orders, webhooks, tickets, borrowings, enrollments, courses] = await Promise.all([
+  const [users, orders, webhooks, tickets, borrowings, enrollments, courses, trips] = await Promise.all([
     load<UserRow>("/api/auth/users", token, errors, "Users"),
     load<Order>("/api/orders", token, errors, "Orders"),
     load<Webhook>("/api/webhooks", token, errors, "Webhooks"),
@@ -71,8 +74,9 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({ req }) => 
     load<Borrowing>("/api/borrowings", token, errors, "Borrowings"),
     load<Enrollment>("/api/enrollments", token, errors, "Enrollments"),
     load<Course>("/api/courses", token, errors, "Courses"),
+    load<Trip>("/api/trips", token, errors, "Trips"),
   ]);
-  return { props: { users, orders, webhooks, tickets, borrowings, enrollments, courses, errors } };
+  return { props: { users, orders, webhooks, tickets, borrowings, enrollments, courses, trips, errors } };
 };
 
 // A fixed time zone, so the server and the browser print the same text
@@ -81,7 +85,7 @@ function when(date?: string) {
   return new Date(date).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "medium", timeZone: "Africa/Cairo" });
 }
 
-const TABS = ["Orders", "Webhooks", "Seats", "Tickets", "Library", "Enrollments", "Users"] as const;
+const TABS = ["Orders", "Webhooks", "Seats", "Tickets", "Library", "Enrollments", "Buses", "Users"] as const;
 type Tab = (typeof TABS)[number];
 
 // Calls "refresh" now and then every "ms" milliseconds while "active" is true
@@ -122,6 +126,8 @@ export default function AdminPage(props: Props) {
   const [orders, setOrders] = useState(props.orders);
   const [webhooks, setWebhooks] = useState(props.webhooks);
   const [tickets, setTickets] = useState(props.tickets);
+  const [routes, setRoutes] = useState<BusRoute[]>([]);
+  const [trips, setTrips] = useState(props.trips);
   const [live, setLive] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -151,6 +157,51 @@ export default function AdminPage(props: Props) {
   }, []);
   usePoll(pollPayments, tab === "Orders" || tab === "Webhooks");
 
+  // Buses move while a trip runs, so this list is polled too
+  const pollBuses = useCallback(async () => {
+    try {
+      const [r, t] = await Promise.all([apiFetch<BusRoute[]>("/api/routes"), apiFetch<Trip[]>("/api/trips")]);
+      setRoutes(r);
+      setTrips(t);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not load the buses");
+    }
+  }, []);
+  usePoll(pollBuses, tab === "Buses");
+
+  // One new trip on every route, leaving at this time tomorrow
+  async function scheduleTrips() {
+    setBusy("schedule");
+    setMessage("");
+    try {
+      const departureTime = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+      for (const route of routes) {
+        await apiFetch("/api/trips", {
+          method: "POST",
+          body: JSON.stringify({ routeId: route._id, departureTime, seats: 30 }),
+        });
+      }
+      await pollBuses();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not add the trips");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function startTrip(id: string) {
+    setBusy(id);
+    setMessage("");
+    try {
+      await apiFetch(`/api/trips/${id}/start`, { method: "POST" });
+      await pollBuses();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not start the bus");
+    } finally {
+      setBusy(null);
+    }
+  }
+
   // A webhook only knows the order id, so the order gives us the student, the items and the amount
   const orderById = useMemo(() => new Map(orders.map((o) => [o._id, o])), [orders]);
 
@@ -178,6 +229,7 @@ export default function AdminPage(props: Props) {
     Tickets: tickets.length,
     Library: props.borrowings.length,
     Enrollments: props.enrollments.length,
+    Buses: trips.length,
     Users: props.users.length,
   };
 
@@ -448,6 +500,61 @@ export default function AdminPage(props: Props) {
                       <td>{people.get(e.userId) ? who(e.userId) : e.userName}</td>
                       <td>{e.courseTitle}</td>
                       <td>{when(e.createdAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
+      {tab === "Buses" && (
+        <section className={`card ${styles.panel}`}>
+          <div className={styles.panelHead}>
+            <h2 className={styles.panelTitle}>Bus trips</h2>
+            <button
+              className="btn btn-primary btn-sm"
+              onClick={scheduleTrips}
+              disabled={busy !== null || routes.length === 0}
+            >
+              {busy === "schedule" ? "Adding..." : "Add a trip on every route"}
+            </button>
+          </div>
+          {trips.length === 0 ? (
+            <Empty text="No trips yet. Add trips, then students can book and track them." />
+          ) : (
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Route</th>
+                    <th>Departure</th>
+                    <th>Booked</th>
+                    <th>Status</th>
+                    <th>Bus</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {trips.map((trip) => (
+                    <tr key={trip._id}>
+                      <td>{trip.routeName}</td>
+                      <td>{when(trip.departureTime)}</td>
+                      <td>
+                        {trip.bookedBy.length} / {trip.seats}
+                      </td>
+                      <td>
+                        <span className="badge badge-cap">{trip.status}</span>
+                      </td>
+                      <td>
+                        {trip.status === "scheduled" ? (
+                          <button className="btn btn-secondary btn-sm" onClick={() => startTrip(trip._id)} disabled={busy !== null}>
+                            {busy === trip._id ? "..." : "Start bus"}
+                          </button>
+                        ) : (
+                          "-"
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

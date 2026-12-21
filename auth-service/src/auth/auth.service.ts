@@ -38,16 +38,29 @@ export class AuthService implements OnModuleInit {
     private readonly jwtService: JwtService,
   ) {}
 
-  // Seed: create a default admin if there is none
+  // Seed: create a default admin if there is none.
+  // Online, set ADMIN_PASSWORD: the default one is public because it is in this code.
   async onModuleInit() {
-    if (await this.userModel.exists({ role: 'admin' })) return;
+    const password = process.env.ADMIN_PASSWORD;
+
+    if (await this.userModel.exists({ role: 'admin' })) {
+      if (!password) return;
+      // The admin may have been created earlier with another password
+      const admin = await this.userModel.findOne({ email: 'admin@campus.edu', role: 'admin' });
+      if (!admin || (await bcrypt.compare(password, admin.passwordHash))) return;
+      admin.passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+      await admin.save();
+      this.logger.log('Admin password updated from ADMIN_PASSWORD');
+      return;
+    }
+
     await this.userModel.create({
       name: 'Admin',
       email: 'admin@campus.edu',
-      passwordHash: await bcrypt.hash('Admin123!', BCRYPT_ROUNDS),
+      passwordHash: await bcrypt.hash(password || 'Admin123!', BCRYPT_ROUNDS),
       role: 'admin',
     });
-    this.logger.log('Seeded admin user: admin@campus.edu / Admin123!');
+    this.logger.log('Seeded admin user: admin@campus.edu');
   }
 
   async register(dto: RegisterDto) {
