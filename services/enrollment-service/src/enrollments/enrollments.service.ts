@@ -57,6 +57,10 @@ export class EnrollmentsService {
     return enrollment;
   }
 
+  findAll() {
+    return this.enrollmentModel.find().sort({ createdAt: -1 }).limit(200);
+  }
+
   findMine(userId: string) {
     return this.enrollmentModel.find({ userId }).sort({ createdAt: -1 });
   }

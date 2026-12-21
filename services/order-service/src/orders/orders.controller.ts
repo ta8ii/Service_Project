@@ -11,7 +11,9 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { Roles } from '../common/decorators/roles.decorator';
 import { JwtAuthGuard, RequestWithUser } from '../common/guards/jwt-auth.guard';
+import { RolesGuard } from '../common/guards/roles.guard';
 import { ParseObjectIdPipe } from '../common/pipes/parse-object-id.pipe';
 import { CreateOrderDto } from './dto/create-orders.dto';
 import { OrdersService } from './orders.service';
@@ -30,6 +32,14 @@ export class OrdersController {
     @Headers('authorization') authorization: string,
   ) {
     return this.ordersService.create(dto, request.user.sub, authorization);
+  }
+
+  // GET /orders -> every student's orders (admin dashboard)
+  @Get()
+  @UseGuards(RolesGuard)
+  @Roles('admin')
+  findAll() {
+    return this.ordersService.findAll();
   }
 
   // GET /orders/me -> my orders, newest first.

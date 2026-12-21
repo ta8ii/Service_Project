@@ -18,6 +18,8 @@ import {
   JwtAuthGuard,
   type RequestWithUser,
 } from '../common/guards/jwt-auth.guard';
+import { Roles } from '../common/decorators/roles.decorator';
+import { RolesGuard } from '../common/guards/roles.guard';
 import { ParseObjectIdPipe } from '../common/pipes/parse-object-id.pipe';
 import { BorrowingsService } from './borrowings.service';
 import { CreateBorrowingDto } from './dto/create-borrowings.dto';
@@ -35,6 +37,14 @@ export class BorrowingsController {
     @Headers('authorization') authorization: string,
   ) {
     return this.borrowingsService.create(dto.bookId, req.user.sub, authorization);
+  }
+
+  // GET /borrowings -> every student's borrowings (admin dashboard)
+  @Get()
+  @UseGuards(RolesGuard)
+  @Roles('admin')
+  findAll() {
+    return this.borrowingsService.findAll();
   }
 
   // GET /borrowings/me -> my borrowings, newest first

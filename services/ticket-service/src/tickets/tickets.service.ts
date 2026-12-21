@@ -50,6 +50,10 @@ export class TicketsService {
   }
 
   // My tickets, the newest first
+  findAll() {
+    return this.ticketModel.find().sort({ createdAt: -1 }).limit(200).lean();
+  }
+
   findMine(userId: string) {
     return this.ticketModel.find({ userId }).sort({ createdAt: -1 }).lean();
   }

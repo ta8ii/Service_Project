@@ -14,6 +14,11 @@ export class WebhooksService {
     private readonly webhookEventModel: Model<WebhookEvent>,
   ) {}
 
+  // The newest webhooks first
+  findAll() {
+    return this.webhookEventModel.find().sort({ receivedAt: -1 }).limit(100).lean();
+  }
+
   async handlePayment(dto: PaymentWebhookDto) {
     // Step 1: keep a log of EVERY webhook, even duplicates
     await this.webhookEventModel.create({

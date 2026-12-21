@@ -38,6 +38,14 @@ export class TicketsController {
     );
   }
 
+  // GET /tickets -> every ticket (admin dashboard)
+  @Get()
+  @UseGuards(RolesGuard)
+  @Roles('admin')
+  findAll() {
+    return this.ticketsService.findAll();
+  }
+
   // GET /tickets/me -> my tickets
   @Get('me')
   findMine(@Req() request: RequestWithUser) {

@@ -72,6 +72,11 @@ export class AuthService implements OnModuleInit {
     return this.buildAuthResponse(user);
   }
 
+  async findAllUsers() {
+    const users = await this.userModel.find().sort({ createdAt: -1 }).limit(500);
+    return users.map((user) => this.toPublicUser(user));
+  }
+
   async me(userId: string) {
     return this.toPublicUser(await this.findUser(userId));
   }

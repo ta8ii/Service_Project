@@ -12,6 +12,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { AuthRequest, JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { Roles } from '../common/decorators/roles.decorator';
+import { RolesGuard } from '../common/guards/roles.guard';
 import { ParseObjectIdPipe } from '../common/pipes/parse-object-id.pipe';
 import { CreateEnrollmentDto } from './dto/create-enrollments.dto';
 import { EnrollmentsService } from './enrollments.service';
@@ -28,6 +30,14 @@ export class EnrollmentsController {
     @Headers('authorization') authorization: string,
   ) {
     return this.enrollmentsService.create(dto.courseId, req.user, authorization);
+  }
+
+  // GET /enrollments -> every enrollment (admin dashboard)
+  @Get()
+  @UseGuards(RolesGuard)
+  @Roles('admin')
+  findAll() {
+    return this.enrollmentsService.findAll();
   }
 
   @Get('me')

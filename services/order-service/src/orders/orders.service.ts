@@ -48,6 +48,11 @@ export class OrdersService {
     });
   }
 
+  // All orders of all students, the newest first (admin only, checked in the controller)
+  findAll() {
+    return this.orderModel.find().sort({ createdAt: -1 }).limit(200).lean();
+  }
+
   // My orders, the newest first
   findMine(userId: string) {
     return this.orderModel.find({ userId }).sort({ createdAt: -1 }).lean();

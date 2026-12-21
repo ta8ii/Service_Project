@@ -45,7 +45,8 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
 
   // Already logged in: there is nothing to do here, so go where the student was heading
   useEffect(() => {
-    if (router.isReady && getUser()) router.replace(safeNext(router.query.next, "/profile"));
+    const user = getUser();
+    if (router.isReady && user) router.replace(user.role === "admin" ? "/admin" : safeNext(router.query.next, "/profile"));
   }, [router]);
 
   async function submit(event: FormEvent) {
@@ -71,7 +72,9 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         throw new Error("The server did not send an access token.");
       }
       setToken(data.accessToken);
-      await router.push(safeNext(router.query.next, isRegister ? "/profile" : "/"));
+      // The admin only has the dashboard, so it is always the landing page
+      const role = getUser()?.role;
+      await router.push(role === "admin" ? "/admin" : safeNext(router.query.next, isRegister ? "/profile" : "/"));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
       setLoading(false);

@@ -1,13 +1,16 @@
 // The frame around every page: top navbar (with a mobile menu) and footer.
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useReducer, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useReducer, useState, useSyncExternalStore, type ReactNode } from "react";
 import { clearToken, getToken, readUser } from "@/lib/auth";
 import { ChevronDownIcon, CloseIcon, LogoIcon, LogoutIcon, MenuIcon, UserIcon } from "./Icons";
 import styles from "./Layout.module.css";
 
 // The seven sections of the official contract
-const LINKS = [
+// The admin only has the dashboard
+const ADMIN_LINKS = [{ href: "/admin", label: "Dashboard" }];
+
+const STUDENT_LINKS = [
   { href: "/", label: "Home" },
   { href: "/courses/about", label: "Courses" },
   { href: "/cafeteria/about", label: "Cafeteria" },
@@ -18,7 +21,7 @@ const LINKS = [
 ];
 
 // Shortcuts for logged-in users
-const ACCOUNT_LINKS = [
+const STUDENT_ACCOUNT_LINKS = [
   { href: "/courses/my", label: "My courses" },
   { href: "/cafeteria/orders", label: "My orders" },
   { href: "/cafeteria/checkout", label: "Order food" },
@@ -49,6 +52,14 @@ export default function Layout({ children }: { children: ReactNode }) {
     () => null,
   );
   const user: User | null = readUser(token);
+  const isAdmin = user?.role === "admin";
+  const LINKS = isAdmin ? ADMIN_LINKS : STUDENT_LINKS;
+  const ACCOUNT_LINKS = isAdmin ? [] : STUDENT_ACCOUNT_LINKS;
+
+  // An admin has no student pages: any other page sends the admin back to the dashboard
+  useEffect(() => {
+    if (isAdmin && router.pathname !== "/admin") router.replace("/admin");
+  }, [isAdmin, router]);
 
   // The mobile menu is "open for one page": a page change closes it by itself
   const [menuPath, setMenuPath] = useState<string | null>(null);
@@ -79,7 +90,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <div className={styles.shell}>
       <header className={styles.header}>
         <div className={`container ${styles.bar}`}>
-          <Link href="/" className={styles.brand}>
+          <Link href={isAdmin ? "/admin" : "/"} className={styles.brand}>
             <span className={styles.logo}>
               <LogoIcon size={18} />
             </span>
@@ -133,10 +144,14 @@ export default function Layout({ children }: { children: ReactNode }) {
                           <span>{user.email}</span>
                         </span>
                       </div>
-                      <Link href="/profile" className={`${styles.accountLink} ${styles.profileLink}`} role="menuitem">
-                        <UserIcon size={17} /> My profile
-                      </Link>
-                      <div className={styles.menuDivider} />
+                      {!isAdmin && (
+                        <>
+                          <Link href="/profile" className={`${styles.accountLink} ${styles.profileLink}`} role="menuitem">
+                            <UserIcon size={17} /> My profile
+                          </Link>
+                          <div className={styles.menuDivider} />
+                        </>
+                      )}
                       {ACCOUNT_LINKS.map((link) => (
                         <Link key={link.href} href={link.href} className={styles.accountLink} role="menuitem">
                           {link.label}
@@ -183,7 +198,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                 {link.label}
               </Link>
             ))}
-            {user && (
+            {user && !isAdmin && (
               <>
                 <span className={styles.mobileTitle}>My account</span>
                 <Link
@@ -236,9 +251,11 @@ export default function Layout({ children }: { children: ReactNode }) {
             </span>
             <p>Courses, food, books, events, chat and buses. Everything a student needs, in one place.</p>
           </div>
+          {!isAdmin && (
+            <>
           <div className={styles.footerCol}>
             <span className={styles.footerTitle}>Explore</span>
-            {LINKS.slice(1, 4).map((link) => (
+            {STUDENT_LINKS.slice(1, 4).map((link) => (
               <Link key={link.href} href={link.href}>
                 {link.label}
               </Link>
@@ -246,15 +263,19 @@ export default function Layout({ children }: { children: ReactNode }) {
           </div>
           <div className={styles.footerCol}>
             <span className={styles.footerTitle}>Campus life</span>
-            {LINKS.slice(4).map((link) => (
+            {STUDENT_LINKS.slice(4).map((link) => (
               <Link key={link.href} href={link.href}>
                 {link.label}
               </Link>
             ))}
           </div>
+            </>
+          )}
           <div className={styles.footerCol}>
             <span className={styles.footerTitle}>Account</span>
-            {user ? (
+            {isAdmin ? (
+              <Link href="/admin">Dashboard</Link>
+            ) : user ? (
               <>
                 <Link href="/profile">My profile</Link>
                 <Link href="/courses/my">My courses</Link>

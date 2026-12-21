@@ -55,6 +55,10 @@ export class BorrowingsService {
   }
 
   // ---------------------------------------------------------------- my borrowings
+  findAll() {
+    return this.borrowingModel.find().sort({ borrowedAt: -1 }).limit(200).lean();
+  }
+
   findMine(userId: string) {
     return this.borrowingModel.find({ userId }).sort({ borrowedAt: -1 }).lean();
   }
