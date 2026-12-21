@@ -1,0 +1,218 @@
+# Render Blueprint: creates the gateway, auth-service and the 12 microservices in one step.
+# Render asks for every MONGODB_URI when the Blueprint is created. No secret is stored in this file.
+# If Render gives a service a different URL, fix the *_URL values in the dashboard.
+envVarGroups:
+  - name: campushub-shared
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true # the same value for every service
+      - key: NODE_VERSION
+        value: 22
+
+services:
+  - type: web
+    name: campushub-ta8ii-gateway
+    runtime: node
+    plan: free
+    rootDir: gateway
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:prod
+    envVars:
+      - fromGroup: campushub-shared
+      - key: AUTH_SERVICE_URL
+        value: https://campushub-ta8ii-auth.onrender.com
+      - key: COURSE_SERVICE_URL
+        value: https://campushub-ta8ii-course.onrender.com
+      - key: ENROLLMENT_SERVICE_URL
+        value: https://campushub-ta8ii-enrollment.onrender.com
+      - key: MENU_SERVICE_URL
+        value: https://campushub-ta8ii-menu.onrender.com
+      - key: ORDER_SERVICE_URL
+        value: https://campushub-ta8ii-order.onrender.com
+      - key: BOOK_SERVICE_URL
+        value: https://campushub-ta8ii-book.onrender.com
+      - key: BORROWING_SERVICE_URL
+        value: https://campushub-ta8ii-borrowing.onrender.com
+      - key: EVENT_SERVICE_URL
+        value: https://campushub-ta8ii-event.onrender.com
+      - key: TICKET_SERVICE_URL
+        value: https://campushub-ta8ii-ticket.onrender.com
+      - key: GROUP_SERVICE_URL
+        value: https://campushub-ta8ii-group.onrender.com
+      - key: MESSAGE_SERVICE_URL
+        value: https://campushub-ta8ii-message.onrender.com
+      - key: ROUTE_SERVICE_URL
+        value: https://campushub-ta8ii-route.onrender.com
+      - key: TRIP_SERVICE_URL
+        value: https://campushub-ta8ii-trip.onrender.com
+  - type: web
+    name: campushub-ta8ii-auth
+    runtime: node
+    plan: free
+    rootDir: auth-service
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:prod
+    envVars:
+      - fromGroup: campushub-shared
+      - key: MONGODB_URI
+        sync: false
+  - type: web
+    name: campushub-ta8ii-course
+    runtime: node
+    plan: free
+    rootDir: services/course-service
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:prod
+    envVars:
+      - fromGroup: campushub-shared
+      - key: MONGODB_URI
+        sync: false
+  - type: web
+    name: campushub-ta8ii-enrollment
+    runtime: node
+    plan: free
+    rootDir: services/enrollment-service
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:prod
+    envVars:
+      - fromGroup: campushub-shared
+      - key: MONGODB_URI
+        sync: false
+      - key: COURSE_SERVICE_URL
+        value: https://campushub-ta8ii-course.onrender.com
+      - key: GROUP_SERVICE_URL
+        value: https://campushub-ta8ii-group.onrender.com
+  - type: web
+    name: campushub-ta8ii-menu
+    runtime: node
+    plan: free
+    rootDir: services/menu-service
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:prod
+    envVars:
+      - fromGroup: campushub-shared
+      - key: MONGODB_URI
+        sync: false
+  - type: web
+    name: campushub-ta8ii-order
+    runtime: node
+    plan: free
+    rootDir: services/order-service
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:prod
+    envVars:
+      - fromGroup: campushub-shared
+      - key: MONGODB_URI
+        sync: false
+      - key: MENU_SERVICE_URL
+        value: https://campushub-ta8ii-menu.onrender.com
+      - key: EVENT_SERVICE_URL
+        value: https://campushub-ta8ii-event.onrender.com
+      - key: PUBLIC_URL
+        value: https://campushub-ta8ii-order.onrender.com
+      - key: WEBHOOK_SECRET
+        generateValue: true
+  - type: web
+    name: campushub-ta8ii-book
+    runtime: node
+    plan: free
+    rootDir: services/book-service
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:prod
+    envVars:
+      - fromGroup: campushub-shared
+      - key: MONGODB_URI
+        sync: false
+      - key: COURSE_SERVICE_URL
+        value: https://campushub-ta8ii-course.onrender.com
+  - type: web
+    name: campushub-ta8ii-borrowing
+    runtime: node
+    plan: free
+    rootDir: services/borrowing-service
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:prod
+    envVars:
+      - fromGroup: campushub-shared
+      - key: MONGODB_URI
+        sync: false
+      - key: BOOK_SERVICE_URL
+        value: https://campushub-ta8ii-book.onrender.com
+  - type: web
+    name: campushub-ta8ii-event
+    runtime: node
+    plan: free
+    rootDir: services/event-service
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:prod
+    envVars:
+      - fromGroup: campushub-shared
+      - key: MONGODB_URI
+        sync: false
+      - key: TRIP_SERVICE_URL
+        value: https://campushub-ta8ii-trip.onrender.com
+  - type: web
+    name: campushub-ta8ii-ticket
+    runtime: node
+    plan: free
+    rootDir: services/ticket-service
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:prod
+    envVars:
+      - fromGroup: campushub-shared
+      - key: MONGODB_URI
+        sync: false
+      - key: EVENT_SERVICE_URL
+        value: https://campushub-ta8ii-event.onrender.com
+  - type: web
+    name: campushub-ta8ii-group
+    runtime: node
+    plan: free
+    rootDir: services/group-service
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:prod
+    envVars:
+      - fromGroup: campushub-shared
+      - key: MONGODB_URI
+        sync: false
+      - key: ENROLLMENT_SERVICE_URL
+        value: https://campushub-ta8ii-enrollment.onrender.com
+  - type: web
+    name: campushub-ta8ii-message
+    runtime: node
+    plan: free
+    rootDir: services/message-service
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:prod
+    envVars:
+      - fromGroup: campushub-shared
+      - key: MONGODB_URI
+        sync: false
+      - key: GROUP_SERVICE_URL
+        value: https://campushub-ta8ii-group.onrender.com
+  - type: web
+    name: campushub-ta8ii-route
+    runtime: node
+    plan: free
+    rootDir: services/route-service
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:prod
+    envVars:
+      - fromGroup: campushub-shared
+      - key: MONGODB_URI
+        sync: false
+  - type: web
+    name: campushub-ta8ii-trip
+    runtime: node
+    plan: free
+    rootDir: services/trip-service
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:prod
+    envVars:
+      - fromGroup: campushub-shared
+      - key: MONGODB_URI
+        sync: false
+      - key: ROUTE_SERVICE_URL
+        value: https://campushub-ta8ii-route.onrender.com
+      - key: EVENT_SERVICE_URL
+        value: https://campushub-ta8ii-event.onrender.com
