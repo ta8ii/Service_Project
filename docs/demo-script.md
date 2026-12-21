@@ -9,6 +9,11 @@ Based on Campus Hub - Updated, pages 6–21. Expected behavior, not recorded tes
 - Create a course, menu item, book (one copy), event, route and event-linked trip using the admin requests. IDs are saved automatically. Use the same IDs in frontend URLs. Use fresh demo records only.
 - Use individual Send requests or select a dependency-ordered subset in Collection Runner. Do not run the entire collection blindly: SSE stays open, direct counter updates change state, and optional event-order/webhook requests have prerequisites. Run the payment check after at least three seconds. Leave cleanup until after demos.
 
+## Admin dashboard (Student 2)
+1. Log in as the admin at `/login?next=/admin`. Keep this window open during all the demos.
+2. **Webhooks** shows each payment, **Seats** shows SSE messages, **Buses** shows WebSocket messages.
+3. The steps are in section 11 of [student-2-cafeteria.md](student-2-cafeteria.md).
+
 ## Student 1 — Courses and authentication (SSE)
 1. Show login and the course details at `/courses/<courseId>`.
 2. Open `/courses/live/<courseId>` in two browsers. Click Enroll in one while signed in as the demo student.
@@ -42,7 +47,7 @@ Based on Campus Hub - Updated, pages 6–21. Expected behavior, not recorded tes
 ## Student 6 — Buses (WebSockets)
 1. Open `/buses/about` and `/buses/routes/<routeId>` to show the route and ordered stops.
 2. Book the scheduled trip using Postman Book trip; open `/buses/my-trips` as the same student to show the booking and tracking link.
-3. Open `/buses/track/<tripId>` in two browsers before starting. Send the admin Start trip request in Postman (`POST /api/trips/<tripId>/start`).
+3. Open `/buses/track/<tripId>` in two browsers before starting. Press **Start bus** in the admin dashboard, Buses tab (or send `POST /api/trips/<tripId>/start` in Postman).
 4. Expected: both pages show moving bus, changing coordinates, next stop and progress; every three seconds the bus reaches the next stop, with intermediate updates. Final status is finished.
 5. Explain: public Socket.IO `/tracking-socket`, watchTrip joins `trip:<id>`, busLocation broadcasts to all watchers. Unlike chat, this is one-to-many location broadcasting. Show event-linked trips using Trips by event or Event buses.
 

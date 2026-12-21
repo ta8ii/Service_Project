@@ -6,6 +6,13 @@ The browser talks only to the Next.js frontend, which calls one API Gateway.
 The gateway forwards each request to the service that owns it (auth-service plus 12 microservices).
 Every service has its own MongoDB database and its own real-time method (SSE, webhook, polling or WebSockets).
 
+## Online
+
+- Site: https://service-project-eight.vercel.app
+- API Gateway: https://core-production-7e1c05e2.up.railway.app
+- Admin dashboard: `/admin` (admin account only)
+- Who is responsible for what: [docs/team-responsibilities.md](docs/team-responsibilities.md)
+
 ## Folder layout
 
 ```

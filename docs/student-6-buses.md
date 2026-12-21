@@ -1,6 +1,19 @@
 # Student 6 — Campus Transportation
 
-Name: _add your name_ | Real-time method: **WebSockets (Socket.IO)**
+Name: Janna Emad (Student 6) | Real-time method: **WebSockets (Socket.IO)**
+
+## What I am responsible for
+
+| Area | Mine |
+| --- | --- |
+| Code folders | `services/route-service`, `services/trip-service` |
+| Next.js pages | `/buses/about` (SSG), `/buses/routes/[id]` (ISR), `/buses/my-trips` (SSR), `/buses/track/[id]` (CSR) |
+| Real-time method | WebSockets (Socket.IO): live bus location |
+| NestJS building blocks | Modules, controllers, services, schemas, DTOs, pipes, guards, interceptor (section 7) |
+| Link with a teammate | trip-service calls route-service and event-service (Student 4) |
+| In the admin dashboard | Buses tab: add trips, start a bus, and see the WebSocket messages |
+
+**What I show in the discussion:** a student books a seat and opens Track bus, the admin presses Start bus, and the bus moves on both screens.
 
 ## 1. Overview of my microservices
 
@@ -160,7 +173,7 @@ Example `busLocation` payload:
 
 Starting an already moving trip does not start another simulation. The location is simulated rather than obtained from GPS. Simulation timers run in memory and do not automatically resume after a server restart.
 
-To demonstrate tracking, open `/buses/track/<id>` in two browsers and start the scheduled trip from Postman using an admin token. Both pages should display the same changing location, progress and final status.
+To demonstrate tracking, open `/buses/track/<id>` in two browsers and start the scheduled trip with the **Start bus** button in the admin dashboard (Buses tab), or from Postman with an admin token. Both pages should display the same changing location, progress and final status.
 
 ## 6. Next.js pages and rendering methods
 
@@ -210,17 +223,14 @@ Direct integration requests use Axios and forward the caller's Authorization hea
 
 ## 9. Deployment
 
-| Component | Platform | URL |
-|---|---|---|
-| Route Service | Render | To be added after deployment |
-| Trip Service | Render | To be added after deployment |
-| API Gateway | Render | To be supplied by team |
-| Frontend | Vercel | To be supplied by team |
-| Database | MongoDB Atlas | Private connection configuration |
+| Part | Platform | Where |
+| --- | --- | --- |
+| route-service, trip-service, inside the Railway service `social` | Railway (Docker) | reached only through the gateway |
+| API Gateway | Railway, service `core` | https://core-production-7e1c05e2.up.railway.app |
+| Frontend | Vercel | https://service-project-eight.vercel.app/buses/about |
+| Databases | MongoDB Atlas | no public URL |
 
-Render build command: `npm install && npm run build`.
-
-Render start command: `npm run start:prod`.
+The 14 processes run as 3 Railway services (`core`, `shop`, `social`). Each one is still its own Node process with its own port and database. See [deployment.md](deployment.md).
 
 Environment variable names (no secret values):
 
@@ -229,9 +239,7 @@ Environment variable names (no secret values):
 | Route Service | PORT, MONGODB_URI, JWT_SECRET |
 | Trip Service | PORT, MONGODB_URI, JWT_SECRET, ROUTE_SERVICE_URL, EVENT_SERVICE_URL |
 | Gateway | ROUTE_SERVICE_URL, TRIP_SERVICE_URL (plus other team service variables) |
-| Frontend | NEXT_PUBLIC_GATEWAY_URL, GATEWAY_URL (contract names; shared helper currently uses NEXT_PUBLIC_API_URL and requires team alignment) |
-
-Use the same JWT secret across services. Keep real credentials in private environment configuration, never in Git. Wake Render services before the demonstration.
+| Frontend | NEXT_PUBLIC_GATEWAY_URL, GATEWAY_URL |
 
 ## 10. How to run and test locally
 

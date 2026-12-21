@@ -2,6 +2,19 @@
 
 Name: Sandra Philip (User 4) | Real-time method: **HTTP short polling**
 
+## What I am responsible for
+
+| Area | Mine |
+| --- | --- |
+| Code folders | `services/event-service`, `services/ticket-service` |
+| Next.js pages | `/events/about` (SSG), `/events/[id]` (ISR), `/events/my-tickets` (SSR), `/events/live/[id]` (CSR) |
+| Real-time method | HTTP short polling: live ticket counters |
+| NestJS building blocks | Modules, controllers, services, schemas, DTOs, pipes, guards, interceptor (section 7) |
+| Link with a teammate | event-service calls trip-service (Student 6) |
+| In the admin dashboard | Tickets tab with the Check in button. It uses `GET /tickets` (admin only) |
+
+**What I show in the discussion:** open the live page of an event, buy a ticket elsewhere, and watch the counters change within 5 seconds.
+
 ## 1. Overview of my microservices
 
 | Service | Port | Database | Purpose |
@@ -77,6 +90,9 @@ Through the gateway, every path below starts with `/api`. For example, `/events`
 | 404 | The event or the ticket does not exist |
 | 409 | Sold out, or the student already has a ticket for this event |
 | 502 | The other service did not answer |
+
+
+**Admin list endpoints** (added for the admin dashboard, `JwtAuthGuard` + `RolesGuard`): `GET /tickets` (ticket-service).
 
 ## 4. Database schemas
 
@@ -189,20 +205,19 @@ event-service checks `ticketsLeft > 0` and subtracts 1 in one database step. Whe
 
 ## 9. Deployment
 
-| Part | Platform | Online URL |
+| Part | Platform | Where |
 | --- | --- | --- |
-| event-service | Render | _add after deployment_ |
-| ticket-service | Render | _add after deployment_ |
-| API Gateway | Render | _add after deployment_ |
-| Frontend | Vercel | _add after deployment_ |
+| event-service, ticket-service, inside the Railway service `shop` | Railway (Docker) | reached only through the gateway |
+| API Gateway | Railway, service `core` | https://core-production-7e1c05e2.up.railway.app |
+| Frontend | Vercel | https://service-project-eight.vercel.app/events/about |
 | Databases | MongoDB Atlas | no public URL |
+
+The 14 processes run as 3 Railway services (`core`, `shop`, `social`). Each one is still its own Node process with its own port and database. See [deployment.md](deployment.md).
 
 Environment variable names:
 - event-service: `PORT`, `MONGODB_URI`, `JWT_SECRET`, `TRIP_SERVICE_URL`
 - ticket-service: `PORT`, `MONGODB_URI`, `JWT_SECRET`, `EVENT_SERVICE_URL`
 - frontend: `NEXT_PUBLIC_GATEWAY_URL`, `GATEWAY_URL`
-
-The steps are in [deployment.md](deployment.md).
 
 ## 10. How to run and test locally
 

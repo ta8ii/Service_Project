@@ -1,6 +1,19 @@
 # Student 2: Cafeteria and API Gateway
 
-Name: Yosry (User 2) | Real-time method: **Webhooks** | Shared task: **API Gateway**
+Name: Yosry (User 2) | Real-time method: **Webhooks** | Shared tasks: **API Gateway**, **admin dashboard**, **online deployment**
+
+## What I am responsible for
+
+| Area | Mine |
+| --- | --- |
+| Code folders | `gateway`, `services/menu-service`, `services/order-service`, `frontend/pages/admin`, `deploy`, `Dockerfile` |
+| Next.js pages | `/cafeteria/about` (SSG), `/cafeteria/menu/[id]` (ISR), `/cafeteria/orders` (SSR), `/cafeteria/checkout` (CSR), `/admin` (SSR) |
+| Real-time method | Webhooks: the payment result |
+| NestJS building blocks | Modules, controllers, services, schemas, DTOs, pipes, guards, interceptor, custom decorator (section 7) |
+| Link with a teammate | order-service calls event-service (Student 4) |
+| In the admin dashboard | The whole dashboard is mine (section 11) |
+
+**What I show in the discussion:** pay an order, watch it become paid, then show the webhook and the other live tabs in the admin dashboard.
 
 ## 1. Overview of my microservices
 
@@ -55,6 +68,8 @@ Through the gateway, every path below starts with `/api`. For example, `/menu` b
 
 | Method | Path | Who | Purpose |
 | --- | --- | --- | --- |
+| GET | `/orders` | Admin | All students' orders (admin dashboard) |
+| GET | `/webhooks` | Admin | Every webhook received (admin dashboard) |
 | POST | `/orders` | Logged in | Make an order. Status starts as `pending` |
 | GET | `/orders/me` | Logged in | My orders, newest first |
 | GET | `/orders/:id` | Owner | One of my orders |
@@ -216,21 +231,19 @@ Both calls forward the user's `Authorization` header, as the team contract says.
 
 ## 9. Deployment
 
-| Part | Platform | Online URL |
+| Part | Platform | Where |
 | --- | --- | --- |
-| menu-service | Render | _add after deployment_ |
-| order-service | Render | _add after deployment_ |
-| API Gateway | Render | _add after deployment_ |
+| menu-service and API Gateway in `core`, order-service in `shop` | Railway (Docker) | reached only through the gateway |
+| API Gateway | Railway, service `core` | https://core-production-7e1c05e2.up.railway.app |
+| Frontend | Vercel | https://service-project-eight.vercel.app/cafeteria/about |
 | Databases | MongoDB Atlas | no public URL |
+
+The 14 processes run as 3 Railway services (`core`, `shop`, `social`). Each one is still its own Node process with its own port and database. See [deployment.md](deployment.md).
 
 Environment variable names:
 - menu-service: `PORT`, `MONGODB_URI`, `JWT_SECRET`
 - order-service: `PORT`, `MONGODB_URI`, `JWT_SECRET`, `MENU_SERVICE_URL`, `EVENT_SERVICE_URL`, `WEBHOOK_SECRET`, `PUBLIC_URL`
 - gateway: `PORT`, `AUTH_SERVICE_URL`, `COURSE_SERVICE_URL`, `ENROLLMENT_SERVICE_URL`, `MENU_SERVICE_URL`, `ORDER_SERVICE_URL`, `BOOK_SERVICE_URL`, `BORROWING_SERVICE_URL`, `EVENT_SERVICE_URL`, `TICKET_SERVICE_URL`, `GROUP_SERVICE_URL`, `MESSAGE_SERVICE_URL`, `ROUTE_SERVICE_URL`, `TRIP_SERVICE_URL`
-
-`PUBLIC_URL` is order-service's **own** Render URL (not the gateway's), because the fake payment company sends the webhook straight to it.
-
-The steps are in [deployment.md](deployment.md).
 
 ## 10. How to run and test locally
 
@@ -261,4 +274,28 @@ Tests in Postman (through the gateway, `http://localhost:4000`):
 
 ### Screenshots
 
-_Add the 4 pages after the frontend is running: about (SSG), menu item (ISR), my orders (SSR), checkout before and after payment (CSR + webhook)._
+_Add: about (SSG), menu item (ISR), my orders (SSR), checkout before and after payment (CSR + webhook), and the admin dashboard._
+
+## 11. Admin dashboard
+
+**Page:** `/admin`, file `pages/admin/index.tsx`. **SSR:** the server reads the `token` cookie and checks the role before it loads any data. A visitor goes to `/login`, a student goes to `/`. An admin sees only the dashboard.
+
+**Online:** https://service-project-eight.vercel.app/login?next=/admin. The email is `admin@campus.edu`. The password is the `ADMIN_PASSWORD` variable of the Railway service `core` (if it is not set, the default in the auth-service code is used). The password is not written in this file.
+
+| Tab | What it shows | Data from | How it stays up to date |
+| --- | --- | --- | --- |
+| Orders | Every order and its payment status | `GET /api/orders` | Polled every 3 seconds |
+| Webhooks | Who paid (name, student ID), what they bought, amount, reference | `GET /api/webhooks` joined with orders and users | Polled every 3 seconds |
+| Seats | Live course seats and the messages received | `GET /api/courses/:id/seats/stream` | **SSE**, at most 4 courses at a time (a browser limits open connections) |
+| Tickets | All tickets, with Check in | `GET /api/tickets`, `PATCH /api/tickets/:id/checkin` | On page load |
+| Library | All borrowings | `GET /api/borrowings` | On page load |
+| Enrollments | All enrollments | `GET /api/enrollments` | On page load |
+| Buses | All trips, Add a trip on every route, Start bus, live position and messages | `/api/trips`, `/tracking-socket` | **WebSocket** (and the list is polled every 3 seconds) |
+| Users | All accounts | `GET /api/auth/users` | On page load |
+
+Every list endpoint is protected by `JwtAuthGuard` and `RolesGuard` with `@Roles('admin')`, so a student token gets 403.
+
+**Demo order.**
+1. Admin window on **Webhooks**. In a student window, pay an order. The new row appears.
+2. Admin on **Seats**. The student enrolls in a watched course. A new SSE message appears.
+3. Admin on **Buses**. Press **Add a trip on every route** if no trip is `scheduled`. The student books a seat and opens **Track bus**. Press **Start bus**.

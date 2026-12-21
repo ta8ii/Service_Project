@@ -4,7 +4,20 @@ Name: Mohamed (Student 3) | Real-time method: **HTTP long polling**
 
 Student 3 also built the shared frontend shell (layout, `lib/api.ts`, `lib/auth.ts`). It is described in [architecture.md](architecture.md).
 
-**Status.** The code, the lint, TypeScript and build checks, and the mocked tests are done. These items are **pending** until the final testing and deployment phase: tests against the real MongoDB Atlas database, the integration with the real auth-service and course-service, the online URLs, and the final screenshots. Each one is marked _PENDING_ below.
+**Status.** Deployed online. The Postman-style tests and the long-polling test were run locally against MongoDB Atlas with the real auth-service and course-service on 21 December 2026, and all passed. They have not been run on the deployed site.
+
+## What I am responsible for
+
+| Area | Mine |
+| --- | --- |
+| Code folders | `services/book-service`, `services/borrowing-service`, and the shared frontend shell |
+| Next.js pages | `/library/about` (SSG), `/library/books/[id]` (ISR), `/library/my` (SSR), `/library/wait/[bookId]` (CSR) |
+| Real-time method | HTTP long polling: waiting for a free copy |
+| NestJS building blocks | Modules, controllers, services, schemas, DTOs, pipes, guards, interceptor (section 7) |
+| Link with a teammate | book-service calls course-service (Student 1) |
+| In the admin dashboard | Library tab. It uses `GET /borrowings` (admin only) |
+
+**What I show in the discussion:** one student waits for a borrowed book, another returns it, and the waiting page updates at once.
 
 ## 1. Overview of my microservices
 
@@ -80,6 +93,9 @@ Every endpoint needs a login.
 | 404 | The book, the borrowing or the course does not exist |
 | 409 | The book cannot be borrowed now (`Not available`): no copy is free, the book does not exist, or book-service does not answer |
 | 502 | The other service did not answer correctly while returning a book or waiting (`book-service is not available right now`), or while checking a course (`course-service is not available right now`). A failure is never treated as success |
+
+
+**Admin list endpoints** (added for the admin dashboard, `JwtAuthGuard` + `RolesGuard`): `GET /borrowings` (borrowing-service).
 
 ## 4. Database schemas
 
@@ -157,7 +173,7 @@ How the server cleans up: the waiting request is removed from the list when it i
 4. Browser B changes at once to "Available now!", without a refresh. Press "Borrow" in B to take the copy.
 5. To see the timeout, leave browser B waiting for 25 seconds. The `wait` request ends with `{ "available": false }`, and the page sends a new one.
 
-_PENDING: this test needs the real databases and services, so it will be done in the final testing phase._
+**Result (21 December 2026, local services, Atlas database):** the waiting request was answered by the return (3.6 s after it was sent, the return was made 3 s after it), the page changed to "Available now!", and a wait with no return ended with `{ "available": false }` after 25.0 s.
 
 ## 6. Next.js pages
 
@@ -187,7 +203,7 @@ Paths start from `services/book-service/src/` and `services/borrowing-service/sr
 | Pipe (built-in) | `ValidationPipe` in `main.ts` | same path | Checks the body against the DTO |
 | Interceptor | `common/interceptors/logging.interceptor.ts` | same path | Prints the method, URL and time |
 | Guard | `common/guards/jwt-auth.guard.ts` | same path | Is the user logged in? |
-| Guard | `common/guards/roles.guard.ts` | same path | Is the user an admin? Used by `POST /books`. borrowing-service has the file for the shared structure, but no endpoint uses it |
+| Guard | `common/guards/roles.guard.ts` | same path | Is the user an admin? Used by `POST /books`, and in borrowing-service by `GET /borrowings` (the admin dashboard) |
 | Decorator | `common/decorators/roles.decorator.ts` | same path | `@Roles('admin')` |
 
 Other tools: `@nestjs/jwt` (checks the token with the shared `JWT_SECRET`, HS256 only), `@nestjs/mongoose` (the database), and `axios` (calls to other services).
@@ -203,7 +219,7 @@ Order of a request: **guard → interceptor → pipe → controller → service*
 - `GET /books/course/:courseId` calls the same URL and returns `{ course: { id, title, code }, books }`.
 - If course-service is down or answers with an error, my service answers 502. It never treats a failure as "the course is valid". The code is `fetchCourse()` in `books.service.ts`.
 - The code expects the course to have an id (`_id` or `id`), a `title` and a `code`.
-- _PENDING: course-service is not in the repository yet. The integration was checked only against a local stand-in, not against the real service._
+- Tested against the real course-service: the reading list of a course returns the course and its books, and creating a book with an unknown course id answers 400.
 
 **Between my own services.** To borrow a book, borrowing-service calls book-service and forwards the user's `Authorization` header:
 
@@ -217,19 +233,19 @@ To return a book, the status changes from `borrowed` to `returned` in one databa
 
 ## 9. Deployment
 
-| Part | Platform | Online URL |
+| Part | Platform | Where |
 | --- | --- | --- |
-| book-service | Render | _PENDING: add after deployment_ |
-| borrowing-service | Render | _PENDING: add after deployment_ |
-| Frontend | Vercel | _PENDING: add after deployment_ |
+| book-service, borrowing-service, inside the Railway service `shop` | Railway (Docker) | reached only through the gateway |
+| API Gateway | Railway, service `core` | https://core-production-7e1c05e2.up.railway.app |
+| Frontend | Vercel | https://service-project-eight.vercel.app/library/about |
 | Databases | MongoDB Atlas | no public URL |
+
+The 14 processes run as 3 Railway services (`core`, `shop`, `social`). Each one is still its own Node process with its own port and database. See [deployment.md](deployment.md).
 
 Environment variable names (the values are never written in GitHub):
 - book-service: `PORT`, `MONGODB_URI`, `JWT_SECRET`, `COURSE_SERVICE_URL`
 - borrowing-service: `PORT`, `MONGODB_URI`, `JWT_SECRET`, `BOOK_SERVICE_URL`
 - frontend: `NEXT_PUBLIC_GATEWAY_URL`, `GATEWAY_URL`
-
-On Render, the Root Directory is `services/book-service` and `services/borrowing-service`. The gateway needs `BOOK_SERVICE_URL` and `BORROWING_SERVICE_URL`. The steps are in [deployment.md](deployment.md), and the Vercel steps are also in `frontend/README.md`.
 
 ## 10. How to run and test locally
 
@@ -264,17 +280,30 @@ Tests in Postman (through the gateway, `http://localhost:4000`). Use the token o
 | The same return again | 400, `Already returned` |
 | `GET /api/borrowings/wait/:bookId` for a book with a free copy | 200 at once, `{ "available": true, ... }` |
 
-For the two students in the real-time test, use two real accounts. Until auth-service is online, the `/login` page of `npm run dev` has a local test login. It needs `DEV_JWT_SECRET` to equal the services' `JWT_SECRET`, and a different "User id" for each student.
+For the two students in the real-time test, register two different accounts.
 
-_PENDING: all the Postman tests above, and the real-time test in section 5, are to be run in the final testing phase against the real services._
+**Result (21 December 2026):** the tests in the table passed against the local services. `npm test` in `book-service`: 58 passed, 9 skipped (the real-database file, which needs `TEST_MONGODB_URI`).
 
 ### Screenshots
 
-_PENDING: the final screenshots will be added after the real services are running, in `docs/screenshots/`. No local test pictures are included._
+Taken on 21 December 2026 from the local app (`npm run dev`) with two test students.
 
-| Page | Planned file |
-| --- | --- |
-| SSG: about page | `screenshots/library-1-about-ssg.png` |
-| ISR: book page | `screenshots/library-2-book-isr.png` |
-| CSR and long polling: wait page, with the pending request in the Network tab | `screenshots/library-3-wait-csr.png` |
-| SSR: my borrowings | `screenshots/library-4-my-ssr.png` |
+**SSG: about page**
+
+![About page](screenshots/library-1-about-ssg.png)
+
+**ISR: book page**
+
+![Book page](screenshots/library-2-book-isr.png)
+
+**CSR and long polling: student B is waiting**
+
+![Waiting for a copy](screenshots/library-3-wait-csr.png)
+
+**Long polling: the same page after student A returned the book**
+
+![Available now](screenshots/library-5-wait-available.png)
+
+**SSR: my borrowings (student A)**
+
+![My borrowings](screenshots/library-4-my-ssr.png)

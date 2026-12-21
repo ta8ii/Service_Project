@@ -1,5 +1,18 @@
 # Student 1 (Omar) - Auth, Courses and Enrollments
 
+## What I am responsible for
+
+| Area | Mine |
+| --- | --- |
+| Code folders | `auth-service`, `services/course-service`, `services/enrollment-service` |
+| Next.js pages | `/courses/about` (SSG), `/courses/[id]` (ISR), `/courses/my` (SSR), `/courses/live/[id]` (CSR) |
+| Real-time method | Server-Sent Events: live course seats |
+| NestJS building blocks | Modules, controllers, services, schemas, DTOs, pipes, guards, interceptor (section 7) |
+| Link with a teammate | enrollment-service calls group-service (Student 5) |
+| In the admin dashboard | Seats, Enrollments and Users tabs. They use `GET /enrollments` and `GET /auth/users` (admin only) |
+
+**What I show in the discussion:** log in, enroll in a course, and watch the seat count change in another window without a reload.
+
 ## 1. Overview of my microservices
 
 | Service | Port | Database | Job |
@@ -60,6 +73,9 @@ Errors have the NestJS shape: `{ "statusCode": 409, "message": "...", "error": "
 | GET | `/enrollments/me` | JWT | My enrollments | - | 200 array of enrollments |
 | DELETE | `/enrollments/:id` | JWT, owner | Unenroll | - | 204 no body; 403 if not the owner; 404 missing |
 | GET | `/enrollments/check?courseId=...&userId=...` | JWT | Is this user enrolled? (used by group-service) | - | 200 `{ "enrolled": true }` |
+
+
+**Admin list endpoints** (added for the admin dashboard, `JwtAuthGuard` + `RolesGuard`): `GET /enrollments` (enrollment-service) and `GET /auth/users` (auth-service).
 
 ## 4. Database schemas
 
@@ -162,8 +178,8 @@ Paths are relative to `services/course-service/` and `services/enrollment-servic
 | ValidationPipe (global) | `src/main.ts` | `src/main.ts` |
 | Interceptor (global) | `src/common/interceptors/logging.interceptor.ts` | same path |
 | JWT guard | `src/common/guards/jwt-auth.guard.ts`, used on POST and PATCH | same path, used on the whole controller |
-| Roles guard | `src/common/guards/roles.guard.ts`, used on `POST /courses` | same path, present but no admin route |
-| Custom decorator | `src/common/decorators/roles.decorator.ts`, `@Roles('admin')` | same path, present but no admin route |
+| Roles guard | `src/common/guards/roles.guard.ts`, used on `POST /courses` | same path, used on `GET /enrollments` |
+| Custom decorator | `src/common/decorators/roles.decorator.ts`, `@Roles('admin')` | same path, used on `GET /enrollments` |
 | SSE | `@Sse(':id/seats/stream')` in `src/courses/courses.controller.ts` | - |
 
 auth-service uses the same `src/common/` folder, plus `src/auth/` (`auth.module.ts`, `auth.controller.ts`,
@@ -180,16 +196,14 @@ That student is enrolled but is not added to the group automatically.
 
 ## 9. Deployment
 
-Platform: Render (Web Service, Node) for the services, Vercel for the frontend, MongoDB Atlas for the databases.
+| Part | Platform | Where |
+| --- | --- | --- |
+| auth-service, course-service, enrollment-service, inside the Railway service `core` | Railway (Docker) | reached only through the gateway |
+| API Gateway | Railway, service `core` | https://core-production-7e1c05e2.up.railway.app |
+| Frontend | Vercel | https://service-project-eight.vercel.app/courses/about |
+| Databases | MongoDB Atlas | no public URL |
 
-| Service | Root directory | URL | Env var names |
-| --- | --- | --- | --- |
-| auth-service | `auth-service` | TODO | `PORT`, `MONGODB_URI`, `JWT_SECRET` |
-| course-service | `services/course-service` | TODO | `PORT`, `MONGODB_URI`, `JWT_SECRET` |
-| enrollment-service | `services/enrollment-service` | TODO | `PORT`, `MONGODB_URI`, `JWT_SECRET`, `COURSE_SERVICE_URL`, `GROUP_SERVICE_URL` |
-| frontend | `frontend` | TODO | `NEXT_PUBLIC_API_URL` |
-
-Render build command: `npm install --include=dev && npm run build`. Start command: `npm start`.
+The 14 processes run as 3 Railway services (`core`, `shop`, `social`). Each one is still its own Node process with its own port and database. See [deployment.md](deployment.md).
 
 ## 10. How to run and test locally
 

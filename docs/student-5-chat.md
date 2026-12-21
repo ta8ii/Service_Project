@@ -2,7 +2,20 @@
 
 Real-time method: **WebSockets (chat)**
 
-> Status: the code builds (`tsc` and `npm run build` pass for both services and the frontend). Real tests, screenshots and deployment URLs are **pending** and marked below. Example JSON in this file shows the shape of the answers. It is not a recorded test result.
+> Status: deployed online. The chat has not been tested on the deployed site yet, and screenshots are still to be added. Example JSON in this file shows the shape of the answers. It is not a recorded test result.
+
+## What I am responsible for
+
+| Area | Mine |
+| --- | --- |
+| Code folders | `services/group-service`, `services/message-service` |
+| Next.js pages | `/chat/about` (SSG), `/chat/groups/[id]` (ISR), `/chat/my-groups` (SSR), `/chat/room/[id]` (CSR) |
+| Real-time method | WebSockets (Socket.IO): group chat |
+| NestJS building blocks | Modules, controllers, services, schemas, DTOs, pipes, guards, interceptor (section 7) |
+| Link with a teammate | group-service calls enrollment-service (Student 1) |
+| In the admin dashboard | No tab: chat messages are private to the group members |
+
+**What I show in the discussion:** two enrolled students chat in the same room from two browsers.
 
 ## 1. Overview of my microservices
 
@@ -177,21 +190,20 @@ The WebSocket gateway does not use `JwtAuthGuard`. It verifies the token itself 
 
 ## 9. Deployment
 
-| Part | Platform | Online URL |
+| Part | Platform | Where |
 | --- | --- | --- |
-| group-service | Render | _pending: add after deployment_ |
-| message-service | Render | _pending: add after deployment_ |
-| API Gateway | Render | _pending: add after deployment_ |
-| Frontend | Vercel | _pending: add after deployment_ |
+| group-service, message-service, inside the Railway service `social` | Railway (Docker) | reached only through the gateway |
+| API Gateway | Railway, service `core` | https://core-production-7e1c05e2.up.railway.app |
+| Frontend | Vercel | https://service-project-eight.vercel.app/chat/about |
 | Databases | MongoDB Atlas | no public URL |
+
+The 14 processes run as 3 Railway services (`core`, `shop`, `social`). Each one is still its own Node process with its own port and database. See [deployment.md](deployment.md).
 
 Environment variable names:
 - group-service: `PORT`, `MONGODB_URI`, `JWT_SECRET`, `ENROLLMENT_SERVICE_URL`
 - message-service: `PORT`, `MONGODB_URI`, `JWT_SECRET`, `GROUP_SERVICE_URL`
 - gateway: `GROUP_SERVICE_URL`, `MESSAGE_SERVICE_URL` (already in `gateway/.env.example`)
-- frontend: the chat pages use `API_URL` from `frontend/lib/api.ts`, which reads `NEXT_PUBLIC_API_URL`. [deployment.md](deployment.md) calls the frontend variables `NEXT_PUBLIC_GATEWAY_URL` and `GATEWAY_URL`. Student 3 must make the name the same everywhere before deployment.
-
-The steps are in [deployment.md](deployment.md). `JWT_SECRET` must be the same in every service. The real values are shared privately and are never committed.
+- frontend: `NEXT_PUBLIC_GATEWAY_URL`, `GATEWAY_URL`
 
 ## 10. How to run and test locally
 
