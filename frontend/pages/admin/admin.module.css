@@ -241,3 +241,25 @@
   font-size: 0.85rem;
   color: var(--text-2);
 }
+
+/* Messages received over SSE and WebSocket */
+.log {
+  padding: 16px 20px 20px;
+  border-bottom: 1px solid rgb(0 0 0 / 0.08);
+}
+
+.logTitle {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.logList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+}

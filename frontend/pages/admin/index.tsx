@@ -2,10 +2,12 @@
 // RENDERING METHOD: SSR. The server checks that the token belongs to an admin, then loads
 // every list. Students who open this URL are sent away before any data is read.
 // REAL-TIME: the Orders and Webhooks tabs poll every 3 seconds (new payments flash), and the
-// Seats tab opens one Server-Sent Events stream for each course.
+// Seats tab opens one Server-Sent Events stream for each course. The Buses tab receives live
+// bus positions over a WebSocket (Socket.IO). Both tabs show the messages as they arrive.
 import type { GetServerSideProps } from "next";
 import Head from "next/head";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { io } from "socket.io-client";
 import { API_URL, apiFetch, serverFetch } from "@/lib/api";
 import { getTokenFromReq, readUser } from "@/lib/auth";
 import styles from "./admin.module.css";
@@ -35,6 +37,8 @@ type Enrollment = { _id: string; userId: string; userName: string; courseId: str
 type Course = { _id: string; title: string; code?: string; capacity: number };
 type BusRoute = { _id: string; name: string };
 type Trip = { _id: string; routeName: string; departureTime: string; seats: number; bookedBy: string[]; status: string };
+type BusPosition = { tripId: string; lat: number; lng: number; nextStop: string | null; status: string };
+type LogLine = { id: number; time: string; text: string };
 type Seats = { enrolledCount: number; capacity: number; seatsLeft: number };
 
 type Props = {
@@ -117,6 +121,76 @@ function useFreshIds(ids: string[]) {
   return fresh;
 }
 
+// The last messages that arrived on a live connection, newest first
+function useLog() {
+  const [lines, setLines] = useState<LogLine[]>([]);
+  const count = useRef(0);
+  const add = useCallback((text: string) => {
+    const id = ++count.current;
+    const time = new Date().toLocaleTimeString("en-GB", { timeZone: "Africa/Cairo" });
+    setLines((all) => [{ id, time, text }, ...all].slice(0, 8));
+  }, []);
+  return [lines, add] as const;
+}
+
+function MessageLog({ title, lines, waiting }: { title: string; lines: LogLine[]; waiting: string }) {
+  return (
+    <div className={styles.log}>
+      <h3 className={styles.logTitle}>{title}</h3>
+      {lines.length === 0 ? (
+        <p className={styles.muted}>{waiting}</p>
+      ) : (
+        <ul className={styles.logList} aria-live="polite">
+          {lines.map((line) => (
+            <li key={line.id}>
+              <span className={styles.muted}>{line.time}</span> {line.text}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+// One WebSocket for all trips that are not finished. The server pushes a message every time a
+// bus moves, so nothing has to be asked for again and again.
+function useBusSocket(trips: Trip[], active: boolean) {
+  const [positions, setPositions] = useState<Record<string, BusPosition>>({});
+  const [connected, setConnected] = useState(false);
+  const [lines, add] = useLog();
+  // A string, so the socket is only reopened when the set of trips really changes
+  const watchKey = trips
+    .filter((t) => t.status !== "finished")
+    .map((t) => `${t._id}|${t.routeName}`)
+    .join(",");
+
+  useEffect(() => {
+    if (!active || !watchKey) return;
+    const names = new Map(watchKey.split(",").map((part) => part.split("|") as [string, string]));
+    const socket = io(API_URL, { path: "/tracking-socket", transports: ["websocket"] });
+    socket.on("connect", () => {
+      setConnected(true);
+      names.forEach((_, tripId) => socket.emit("watchTrip", { tripId }));
+    });
+    socket.on("busLocation", (data: BusPosition) => {
+      setPositions((all) => ({ ...all, [data.tripId]: data }));
+      // Joining a trip also sends its position; only moving buses are worth a line in the log
+      if (data.status === "scheduled") return;
+      add(
+        `${names.get(data.tripId) ?? "Bus"} · ${data.lat.toFixed(4)}, ${data.lng.toFixed(4)} · ` +
+          (data.status === "finished" ? "arrived" : `next: ${data.nextStop ?? "-"}`),
+      );
+    });
+    socket.on("disconnect", () => setConnected(false));
+    socket.on("connect_error", () => setConnected(false));
+    return () => {
+      socket.close();
+    };
+  }, [active, watchKey, add]);
+
+  return { positions, connected: active && connected, lines };
+}
+
 function Empty({ text }: { text: string }) {
   return <div className={styles.empty}>{text}</div>;
 }
@@ -168,6 +242,7 @@ export default function AdminPage(props: Props) {
     }
   }, []);
   usePoll(pollBuses, tab === "Buses");
+  const busSocket = useBusSocket(trips, tab === "Buses");
 
   // One new trip on every route, leaving at this time tomorrow
   async function scheduleTrips() {
@@ -512,7 +587,11 @@ export default function AdminPage(props: Props) {
       {tab === "Buses" && (
         <section className={`card ${styles.panel}`}>
           <div className={styles.panelHead}>
-            <h2 className={styles.panelTitle}>Bus trips</h2>
+            <h2 className={styles.panelTitle}>Live buses (WebSocket)</h2>
+            <span className={styles.panelNote}>
+              <span className={`${styles.liveDot} ${busSocket.connected ? "" : styles.liveDotOff}`} />
+              {busSocket.connected ? "WebSocket connected" : "WebSocket not connected"}
+            </span>
             <button
               className="btn btn-primary btn-sm"
               onClick={scheduleTrips}
@@ -521,6 +600,11 @@ export default function AdminPage(props: Props) {
               {busy === "schedule" ? "Adding..." : "Add a trip on every route"}
             </button>
           </div>
+          <MessageLog
+            title="WebSocket messages"
+            lines={busSocket.lines}
+            waiting="Press Start bus: every move of the bus arrives here."
+          />
           {trips.length === 0 ? (
             <Empty text="No trips yet. Add trips, then students can book and track them." />
           ) : (
@@ -532,6 +616,7 @@ export default function AdminPage(props: Props) {
                     <th>Departure</th>
                     <th>Booked</th>
                     <th>Status</th>
+                    <th>Live position</th>
                     <th>Bus</th>
                   </tr>
                 </thead>
@@ -544,7 +629,19 @@ export default function AdminPage(props: Props) {
                         {trip.bookedBy.length} / {trip.seats}
                       </td>
                       <td>
-                        <span className="badge badge-cap">{trip.status}</span>
+                        <span className="badge badge-cap">{busSocket.positions[trip._id]?.status ?? trip.status}</span>
+                      </td>
+                      <td>
+                        {busSocket.positions[trip._id]?.status === "moving" ? (
+                          <>
+                            <span className={styles.mono}>
+                              {busSocket.positions[trip._id].lat.toFixed(4)}, {busSocket.positions[trip._id].lng.toFixed(4)}
+                            </span>
+                            <div className={styles.muted}>Next: {busSocket.positions[trip._id].nextStop ?? "-"}</div>
+                          </>
+                        ) : (
+                          "-"
+                        )}
                       </td>
                       <td>
                         {trip.status === "scheduled" ? (
@@ -614,18 +711,27 @@ function SeatsPanel({ courses }: { courses: Course[] }) {
   const [watched, setWatched] = useState<string[]>(() => courses.slice(0, MAX_WATCH).map((c) => c._id));
   const [seats, setSeats] = useState<Record<string, Seats>>({});
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [lines, add] = useLog();
+  const last = useRef(new Map<string, number>()); // enrolled count of the previous message
 
   // One stream for each watched course. Changing the list reopens them, and leaving the tab closes them.
   useEffect(() => {
     const sources = watched.map((id) => {
       const source = new EventSource(`${API_URL}/api/courses/${id}/seats/stream`);
       source.onopen = () => setOpen((all) => ({ ...all, [id]: true }));
-      source.onmessage = (event) => setSeats((all) => ({ ...all, [id]: JSON.parse(event.data) }));
+      source.onmessage = (event) => {
+        const data: Seats = JSON.parse(event.data);
+        setSeats((all) => ({ ...all, [id]: data }));
+        if (last.current.get(id) === data.enrolledCount) return;
+        last.current.set(id, data.enrolledCount);
+        const course = courses.find((c) => c._id === id);
+        add(`${course?.code ?? course?.title ?? id} · ${data.enrolledCount} / ${data.capacity} enrolled · ${data.seatsLeft} left`);
+      };
       source.onerror = () => setOpen((all) => ({ ...all, [id]: false })); // the browser reconnects by itself
       return source;
     });
     return () => sources.forEach((source) => source.close());
-  }, [watched]);
+  }, [watched, courses, add]);
 
   const toggle = (id: string) =>
     setWatched((list) => (list.includes(id) ? list.filter((x) => x !== id) : list.length < MAX_WATCH ? [...list, id] : list));
@@ -640,6 +746,7 @@ function SeatsPanel({ courses }: { courses: Course[] }) {
           Watching {watched.length} of at most {MAX_WATCH} ({connected} connected)
         </span>
       </div>
+      <MessageLog title="SSE messages" lines={lines} waiting="A message arrives here when a student enrolls or drops." />
       {courses.length === 0 ? (
         <Empty text="No courses yet." />
       ) : (
